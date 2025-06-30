@@ -1,5 +1,6 @@
 # counsellor
 タスク期限通知、金銭管理
+[DB設計書](https://docs.google.com/spreadsheets/d/1dbEEGJ6ilmtxeYzWYVEUs0ndNGojjBRFmfAvAwV1kXc/edit?gid=0#gid=0)
 
 ## 概要  
 主たる機能として
