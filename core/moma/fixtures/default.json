@@ -1,227 +1,294 @@
 [
-  {
-    "model": "moma.user",
-    "pk": 1,
-    "fields": {
-      "username":"chihironuko",
-      "fullname":"奥野細道",
-      "email":"alauda.jacx@gmail.com",
-      "is_active": true,
-      "is_superuser": true,
-      "is_admin": true,
-      "password": "pbkdf2_sha256$1000000$qMU9Qwv0n67klbWFLV3gih$cHU+9LBNwYhTblS4ZabWvHQqRUxFtHHrelXb7wJQkiU=",
-      "last_login": null,
-      "created_at": "2025-11-18T00:00:00.000Z",
-      "updated_at": "2025-11-18T00:00:00.000Z",
-      "deleted_at": null
+    {
+        "model": "moma.user",
+        "pk": 1,
+        "fields": {
+            "username":"chihironuko",
+            "fullname":"奥野細道",
+            "email":"alauda.jacx@gmail.com",
+            "is_active": true,
+            "is_superuser": true,
+            "is_admin": true,
+            "password": "pbkdf2_sha256$1000000$qMU9Qwv0n67klbWFLV3gih$cHU+9LBNwYhTblS4ZabWvHQqRUxFtHHrelXb7wJQkiU=",
+            "last_login": null,
+            "created_at": "2025-11-18T00:00:00.000Z",
+            "updated_at": "2025-11-18T00:00:00.000Z",
+            "deleted_at": null
+        }
+    },
+    {
+        "model": "moma.transactioncategory",
+        "pk": 1,
+        "fields": {
+            "category_name":"給与",
+            "category_type":[0],
+            "parent_category":null,
+            "created_at": "2025-11-18T00:00:00.000Z",
+            "updated_at": "2025-11-18T00:00:00.000Z",
+            "deleted_at": null
+        }
+    },
+    {
+        "model": "moma.transactioncategory",
+        "pk": 2,
+        "fields": {
+            "category_name":"投資",
+            "category_type":[0,1],
+            "parent_category":null,
+            "created_at": "2025-11-18T00:00:00.000Z",
+            "updated_at": "2025-11-18T00:00:00.000Z",
+            "deleted_at": null
+        }
+    },
+    {
+        "model": "moma.transactioncategory",
+        "pk": 3,
+        "fields": {
+            "category_name":"住居",
+            "category_type":[1],
+            "parent_category":null,
+            "created_at": "2025-11-18T00:00:00.000Z",
+            "updated_at": "2025-11-18T00:00:00.000Z",
+            "deleted_at": null
+        }
+    },
+    {
+        "model": "moma.transactioncategory",
+        "pk": 4,
+        "fields": {
+            "category_name":"光熱費",
+            "category_type":[1],
+            "parent_category":null,
+            "created_at": "2025-11-18T00:00:00.000Z",
+            "updated_at": "2025-11-18T00:00:00.000Z",
+            "deleted_at": null
+        }
+    },
+    {
+        "model": "moma.transactioncategory",
+        "pk": 5,
+        "fields": {
+            "category_name":"食費",
+            "category_type":[1],
+            "parent_category":null,
+            "created_at": "2025-11-18T00:00:00.000Z",
+            "updated_at": "2025-11-18T00:00:00.000Z",
+            "deleted_at": null
+        }
+    },
+    {
+        "model": "moma.transactioncategory",
+        "pk": 6,
+        "fields": {
+            "category_name":"交通費",
+            "category_type":[1],
+            "parent_category":null,
+            "created_at": "2025-11-18T00:00:00.000Z",
+            "updated_at": "2025-11-18T00:00:00.000Z",
+            "deleted_at": null
+        }
+    },
+    {
+        "model": "moma.transactioncategory",
+        "pk": 7,
+        "fields": {
+            "category_name":"通信費",
+            "category_type":[1],
+            "parent_category":null,
+            "created_at": "2025-11-18T00:00:00.000Z",
+            "updated_at": "2025-11-18T00:00:00.000Z",
+            "deleted_at": null
+        }
+    },
+    {
+        "model": "moma.transactioncategory",
+        "pk": 8,
+        "fields": {
+            "category_name":"保険料",
+            "category_type":[1],
+            "parent_category":null,
+            "created_at": "2025-11-18T00:00:00.000Z",
+            "updated_at": "2025-11-18T00:00:00.000Z",
+            "deleted_at": null
+        }
+    },
+    {
+        "model": "moma.transactioncategory",
+        "pk": 9,
+        "fields": {
+            "category_name":"医療費",
+            "category_type":[1],
+            "parent_category":null,
+            "created_at": "2025-11-18T00:00:00.000Z",
+            "updated_at": "2025-11-18T00:00:00.000Z",
+            "deleted_at": null
+        }
+    },
+    {
+        "model": "moma.transactioncategory",
+        "pk": 10,
+        "fields": {
+            "category_name":"教育費",
+            "category_type":[1],
+            "parent_category":null,
+            "created_at": "2025-11-18T00:00:00.000Z",
+            "updated_at": "2025-11-18T00:00:00.000Z",
+            "deleted_at": null
+        }
+    },
+    {
+        "model": "moma.transactioncategory",
+        "pk": 11,
+        "fields": {
+            "category_name":"娯楽費",
+            "category_type":[1],
+            "parent_category":null,
+            "created_at": "2025-11-18T00:00:00.000Z",
+            "updated_at": "2025-11-18T00:00:00.000Z",
+            "deleted_at": null
+        }
+    },
+    {
+        "model": "moma.transactioncategory",
+        "pk": 12,
+        "fields": {
+            "category_name":"業務費",
+            "category_type":[1],
+            "parent_category":null,
+            "created_at": "2025-11-18T00:00:00.000Z",
+            "updated_at": "2025-11-18T00:00:00.000Z",
+            "deleted_at": null
+        }
+    },
+    {
+        "model": "moma.transactioncategory",
+        "pk": 13,
+        "fields": {
+            "category_name":"税金",
+            "category_type":[1],
+            "parent_category":null,
+            "created_at": "2025-11-18T00:00:00.000Z",
+            "updated_at": "2025-11-18T00:00:00.000Z",
+            "deleted_at": null
+        }
+    },
+    {
+        "model": "moma.wallet",
+        "pk": 1,
+        "fields": {
+            "user_id": 1,
+            "wallet_name":"財布",
+            "wallet_type": 0,
+            "wallet_balance": 17381,
+            "billing_date": null,
+            "payment_due_date":null,
+            "credit_limit":null,
+            "created_at": "2025-11-18T00:00:00.000Z",
+            "updated_at": "2025-11-18T00:00:00.000Z",
+            "deleted_at": null
+        }
+    },
+    {
+        "model": "moma.wallet",
+        "pk": 2,
+        "fields": {
+            "user_id": 1,
+            "wallet_name":"三井住友銀行",
+            "wallet_type": 1,
+            "wallet_balance": 11079,
+            "billing_date": null,
+            "payment_due_date":null,
+            "credit_limit":null,
+            "created_at": "2025-11-18T00:00:00.000Z",
+            "updated_at": "2025-11-18T00:00:00.000Z",
+            "deleted_at": null
+        }
+    },
+    {
+        "model": "moma.wallet",
+        "pk": 3,
+        "fields": {
+            "user_id": 1,
+            "wallet_name":"ゆうちょ",
+            "wallet_type": 1,
+            "wallet_balance": 0,
+            "billing_date": null,
+            "payment_due_date": null,
+            "credit_limit": null,
+            "created_at": "2025-11-18T00:00:00.000Z",
+            "updated_at": "2025-11-18T00:00:00.000Z",
+            "deleted_at": null
+        }
+    },
+    {
+        "model": "moma.wallet",
+        "pk": 4,
+        "fields": {
+            "user_id": 1,
+            "wallet_name":"JCB",
+            "wallet_type": 2,
+            "wallet_balance": 0,
+            "billing_date": 15,
+            "payment_due_date": 10,
+            "credit_limit": 100000,
+            "created_at": "2025-11-18T00:00:00.000Z",
+            "updated_at": "2025-11-18T00:00:00.000Z",
+            "deleted_at": null
+        }
+    },
+    {
+        "model": "moma.subscription",
+        "pk": 1,
+        "fields": {
+            "user_id":1,
+            "wallet_id":2,
+            "subscription_name":"Microsoft Office365",
+            "subscription_amount":2130,
+            "billing_cycle_type":3,
+            "billing_monthly_cycle":null,
+            "billing_daily_cycle":null,
+            "billing_date":3,
+            "initial_billing_date":"2025-11-03T00:00:00.000Z",
+            "created_at": "2025-11-18T00:00:00.000Z",
+            "updated_at": "2025-11-18T00:00:00.000Z",
+            "deleted_at": null
+        }
+    },
+    {
+        "model": "moma.subscription",
+        "pk": 1,
+        "fields": {
+            "user_id":1,
+            "wallet_id":2,
+            "category_id": 12,
+            "subscription_name":"Microsoft Office",
+            "subscription_amount":2130,
+            "billing_cycle_type":3,
+            "billing_monthly_cycle":null,
+            "billing_daily_cycle":null,
+            "billing_date":3,
+            "initial_billing_date":"2025-11-03T00:00:00.000Z",
+            "created_at": "2025-11-18T00:00:00.000Z",
+            "updated_at": "2025-11-18T00:00:00.000Z",
+            "deleted_at": null
+        }
+    },
+    {
+        "model": "moma.transaction",
+        "pk": 1,
+        "fields": {
+            "user_id": 1,
+            "wallet_id": 2,
+            "transaction_date": "2025-11-03T00:00:00.000Z",
+            "transaction_name": "Microsoft Office365 定期支払2025年11月分",
+            "category_id": 12,
+            "deposit_amount": null,
+            "withdrawal_amount":2130,
+            "account_balance": 11079,
+            "remarks": null,
+            "created_at": "2025-11-18T00:00:00.000Z",
+            "updated_at": "2025-11-18T00:00:00.000Z",
+            "deleted_at": null
+        }
     }
-  },
-  {
-    "model": "moma.transactioncategory",
-    "pk": 1,
-    "fields": {
-      "category_name":"給与",
-      "category_type":[0],
-      "parent_category":null,
-      "created_at": "2025-11-18T00:00:00.000Z",
-      "updated_at": "2025-11-18T00:00:00.000Z",
-      "deleted_at": null
-    }
-  },
-  {
-    "model": "moma.transactioncategory",
-    "pk": 2,
-    "fields": {
-      "category_name":"投資",
-      "category_type":[0,1],
-      "parent_category":null,
-      "created_at": "2025-11-18T00:00:00.000Z",
-      "updated_at": "2025-11-18T00:00:00.000Z",
-      "deleted_at": null
-    }
-  },
-  {
-    "model": "moma.transactioncategory",
-    "pk": 3,
-    "fields": {
-      "category_name":"住居",
-      "category_type":[1],
-      "parent_category":null,
-      "created_at": "2025-11-18T00:00:00.000Z",
-      "updated_at": "2025-11-18T00:00:00.000Z",
-      "deleted_at": null
-    }
-  },
-  {
-    "model": "moma.transactioncategory",
-    "pk": 4,
-    "fields": {
-      "category_name":"光熱費",
-      "category_type":[1],
-      "parent_category":null,
-      "created_at": "2025-11-18T00:00:00.000Z",
-      "updated_at": "2025-11-18T00:00:00.000Z",
-      "deleted_at": null
-    }
-  },
-  {
-    "model": "moma.transactioncategory",
-    "pk": 5,
-    "fields": {
-      "category_name":"食費",
-      "category_type":[1],
-      "parent_category":null,
-      "created_at": "2025-11-18T00:00:00.000Z",
-      "updated_at": "2025-11-18T00:00:00.000Z",
-      "deleted_at": null
-    }
-  },
-  {
-    "model": "moma.transactioncategory",
-    "pk": 6,
-    "fields": {
-      "category_name":"交通費",
-      "category_type":[1],
-      "parent_category":null,
-      "created_at": "2025-11-18T00:00:00.000Z",
-      "updated_at": "2025-11-18T00:00:00.000Z",
-      "deleted_at": null
-    }
-  },
-  {
-    "model": "moma.transactioncategory",
-    "pk": 7,
-    "fields": {
-      "category_name":"通信費",
-      "category_type":[1],
-      "parent_category":null,
-      "created_at": "2025-11-18T00:00:00.000Z",
-      "updated_at": "2025-11-18T00:00:00.000Z",
-      "deleted_at": null
-    }
-  },
-  {
-    "model": "moma.transactioncategory",
-    "pk": 8,
-    "fields": {
-      "category_name":"保険料",
-      "category_type":[1],
-      "parent_category":null,
-      "created_at": "2025-11-18T00:00:00.000Z",
-      "updated_at": "2025-11-18T00:00:00.000Z",
-      "deleted_at": null
-    }
-  },
-  {
-    "model": "moma.transactioncategory",
-    "pk": 9,
-    "fields": {
-      "category_name":"医療費",
-      "category_type":[1],
-      "parent_category":null,
-      "created_at": "2025-11-18T00:00:00.000Z",
-      "updated_at": "2025-11-18T00:00:00.000Z",
-      "deleted_at": null
-    }
-  },
-  {
-    "model": "moma.transactioncategory",
-    "pk": 10,
-    "fields": {
-      "category_name":"教育費",
-      "category_type":[1],
-      "parent_category":null,
-      "created_at": "2025-11-18T00:00:00.000Z",
-      "updated_at": "2025-11-18T00:00:00.000Z",
-      "deleted_at": null
-    }
-  },
-  {
-    "model": "moma.transactioncategory",
-    "pk": 11,
-    "fields": {
-      "category_name":"娯楽費",
-      "category_type":[1],
-      "parent_category":null,
-      "created_at": "2025-11-18T00:00:00.000Z",
-      "updated_at": "2025-11-18T00:00:00.000Z",
-      "deleted_at": null
-    }
-  },
-  {
-    "model": "moma.transactioncategory",
-    "pk": 12,
-    "fields": {
-      "category_name":"税金",
-      "category_type":[1],
-      "parent_category":null,
-      "created_at": "2025-11-18T00:00:00.000Z",
-      "updated_at": "2025-11-18T00:00:00.000Z",
-      "deleted_at": null
-    }
-  },
-  {
-    "model": "moma.wallet",
-    "pk": 1,
-    "fields": {
-      "user_id": 1,
-      "wallet_name":"財布",
-      "wallet_type": 0,
-      "wallet_balance": 0,
-      "billing_date": null,
-      "payment_due_date":null,
-      "credit_limit":null,
-      "created_at": "2025-11-18T00:00:00.000Z",
-      "updated_at": "2025-11-18T00:00:00.000Z",
-      "deleted_at": null
-    }
-  },
-  {
-    "model": "moma.wallet",
-    "pk": 2,
-    "fields": {
-      "user_id": 1,
-      "wallet_name":"三井住友銀行",
-      "wallet_type": 1,
-      "wallet_balance": 0,
-      "billing_date": null,
-      "payment_due_date":null,
-      "credit_limit":null,
-      "created_at": "2025-11-18T00:00:00.000Z",
-      "updated_at": "2025-11-18T00:00:00.000Z",
-      "deleted_at": null
-    }
-  },
-  {
-    "model": "moma.wallet",
-    "pk": 3,
-    "fields": {
-      "user_id": 1,
-      "wallet_name":"ゆうちょ",
-      "wallet_type": 1,
-      "wallet_balance": 0,
-      "billing_date": null,
-      "payment_due_date": null,
-      "credit_limit": null,
-      "created_at": "2025-11-18T00:00:00.000Z",
-      "updated_at": "2025-11-18T00:00:00.000Z",
-      "deleted_at": null
-    }
-  },
-  {
-    "model": "moma.wallet",
-    "pk": 4,
-    "fields": {
-      "user_id": 1,
-      "wallet_name":"JCB",
-      "wallet_type": 2,
-      "wallet_balance": 0,
-      "billing_date": 15,
-      "payment_due_date": 10,
-      "credit_limit": 100000,
-      "created_at": "2025-11-18T00:00:00.000Z",
-      "updated_at": "2025-11-18T00:00:00.000Z",
-      "deleted_at": null
-    }
-  }
 ]

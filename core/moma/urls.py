@@ -10,32 +10,32 @@ from django.views.generic import TemplateView
 
 
 urlpatterns = [
-    path(
-        "moma/",
-        include(
-            [
-                # path('completeestimate/', views.CompleteEstimateView.as_view(), name='complete_estimate'),
-                # テスト用
-                path("test/", views.testView.as_view(), name="test"),
-            ]
+        path(
+                "moma/",
+                include(
+                        [
+                                # path('completeestimate/', views.CompleteEstimateView.as_view(), name='complete_estimate'),
+                                # テスト用
+                                path("test/", views.testView.as_view(), name="test"),
+                        ]
+                ),
         ),
-    ),
 
-    path(
-        "api/",
-        include(
-            [
-                 # path('coupon/', views.CouponGetAPIView.as_view()),
-            ]
+        path(
+                "api/",
+                include(
+                        [
+                                 # path('coupon/', views.CouponGetAPIView.as_view()),
+                        ]
+                ),
         ),
-    ),
 ]
 
 if settings.DEBUG:
-    urlpatterns += [
-        path(
-            "test/test_template/",
-            TemplateView.as_view(template_name="test/test_template.html"),
-            name="test-template",
-        ),
-    ]
+        urlpatterns += [
+                path(
+                        "test/test_template/",
+                        TemplateView.as_view(template_name="test/test_template.html"),
+                        name="test-template",
+                ),
+        ]
