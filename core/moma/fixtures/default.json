@@ -44,8 +44,8 @@
         "model": "moma.transactioncategory",
         "pk": 3,
         "fields": {
-            "category_name":"住居",
-            "category_type":[1],
+            "category_name":"振替",
+            "category_type":[2],
             "parent_category":null,
             "created_at": "2025-11-18T00:00:00.000Z",
             "updated_at": "2025-11-18T00:00:00.000Z",
@@ -56,7 +56,7 @@
         "model": "moma.transactioncategory",
         "pk": 4,
         "fields": {
-            "category_name":"光熱費",
+            "category_name":"住居",
             "category_type":[1],
             "parent_category":null,
             "created_at": "2025-11-18T00:00:00.000Z",
@@ -68,7 +68,7 @@
         "model": "moma.transactioncategory",
         "pk": 5,
         "fields": {
-            "category_name":"食費",
+            "category_name":"光熱費",
             "category_type":[1],
             "parent_category":null,
             "created_at": "2025-11-18T00:00:00.000Z",
@@ -80,7 +80,7 @@
         "model": "moma.transactioncategory",
         "pk": 6,
         "fields": {
-            "category_name":"交通費",
+            "category_name":"食費",
             "category_type":[1],
             "parent_category":null,
             "created_at": "2025-11-18T00:00:00.000Z",
@@ -92,7 +92,7 @@
         "model": "moma.transactioncategory",
         "pk": 7,
         "fields": {
-            "category_name":"通信費",
+            "category_name":"交通費",
             "category_type":[1],
             "parent_category":null,
             "created_at": "2025-11-18T00:00:00.000Z",
@@ -104,7 +104,7 @@
         "model": "moma.transactioncategory",
         "pk": 8,
         "fields": {
-            "category_name":"保険料",
+            "category_name":"通信費",
             "category_type":[1],
             "parent_category":null,
             "created_at": "2025-11-18T00:00:00.000Z",
@@ -116,7 +116,7 @@
         "model": "moma.transactioncategory",
         "pk": 9,
         "fields": {
-            "category_name":"医療費",
+            "category_name":"保険料",
             "category_type":[1],
             "parent_category":null,
             "created_at": "2025-11-18T00:00:00.000Z",
@@ -128,7 +128,7 @@
         "model": "moma.transactioncategory",
         "pk": 10,
         "fields": {
-            "category_name":"教育費",
+            "category_name":"医療費",
             "category_type":[1],
             "parent_category":null,
             "created_at": "2025-11-18T00:00:00.000Z",
@@ -140,7 +140,7 @@
         "model": "moma.transactioncategory",
         "pk": 11,
         "fields": {
-            "category_name":"娯楽費",
+            "category_name":"教育費",
             "category_type":[1],
             "parent_category":null,
             "created_at": "2025-11-18T00:00:00.000Z",
@@ -152,7 +152,7 @@
         "model": "moma.transactioncategory",
         "pk": 12,
         "fields": {
-            "category_name":"業務費",
+            "category_name":"娯楽費",
             "category_type":[1],
             "parent_category":null,
             "created_at": "2025-11-18T00:00:00.000Z",
@@ -163,6 +163,18 @@
     {
         "model": "moma.transactioncategory",
         "pk": 13,
+        "fields": {
+            "category_name":"業務費",
+            "category_type":[1],
+            "parent_category":null,
+            "created_at": "2025-11-18T00:00:00.000Z",
+            "updated_at": "2025-11-18T00:00:00.000Z",
+            "deleted_at": null
+        }
+    },
+    {
+        "model": "moma.transactioncategory",
+        "pk": 14,
         "fields": {
             "category_name":"税金",
             "category_type":[1],
@@ -195,7 +207,7 @@
             "user_id": 1,
             "wallet_name":"三井住友銀行",
             "wallet_type": 1,
-            "wallet_balance": 11079,
+            "wallet_balance": 101079,
             "billing_date": null,
             "payment_due_date":null,
             "credit_limit":null,
@@ -242,24 +254,6 @@
         "fields": {
             "user_id":1,
             "wallet_id":2,
-            "subscription_name":"Microsoft Office365",
-            "subscription_amount":2130,
-            "billing_cycle_type":3,
-            "billing_monthly_cycle":null,
-            "billing_daily_cycle":null,
-            "billing_date":3,
-            "initial_billing_date":"2025-11-03T00:00:00.000Z",
-            "created_at": "2025-11-18T00:00:00.000Z",
-            "updated_at": "2025-11-18T00:00:00.000Z",
-            "deleted_at": null
-        }
-    },
-    {
-        "model": "moma.subscription",
-        "pk": 1,
-        "fields": {
-            "user_id":1,
-            "wallet_id":2,
             "category_id": 12,
             "subscription_name":"Microsoft Office",
             "subscription_amount":2130,
@@ -279,12 +273,33 @@
         "fields": {
             "user_id": 1,
             "wallet_id": 2,
+            "to_wallet": null,
             "transaction_date": "2025-11-03T00:00:00.000Z",
             "transaction_name": "Microsoft Office365 定期支払2025年11月分",
             "category_id": 12,
             "deposit_amount": null,
             "withdrawal_amount":2130,
             "account_balance": 11079,
+            "remarks": null,
+            "created_at": "2025-11-18T00:00:00.000Z",
+            "updated_at": "2025-11-18T00:00:00.000Z",
+            "deleted_at": null
+        }
+    },
+    {
+        "model": "moma.transaction",
+        "pk": 2,
+        "fields": {
+            "user_id": 1,
+            "wallet_id": 2,
+            "to_wallet": null,
+            "transaction_date": "2025-11-03T00:00:00.000Z",
+            "transaction_name": "カフェラテ 2025年9月分給与",
+            "category_id": 1,
+            "income_category": 4,
+            "deposit_amount": 90000,
+            "withdrawal_amount": null,
+            "account_balance": 101079,
             "remarks": null,
             "created_at": "2025-11-18T00:00:00.000Z",
             "updated_at": "2025-11-18T00:00:00.000Z",

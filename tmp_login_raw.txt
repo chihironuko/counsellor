@@ -1,0 +1,32 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login</title>
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/login.css' %}">
+</head>
+<body>
+  <div class="login-container">
+    <h1 class="login-title">繝ｭ繧ｰ繧､繝ｳ</h1>
+    {% if error %}
+      <div class="error">{{ error }}</div>
+    {% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-row">
+        <label for="login">繝ｦ繝ｼ繧ｶ繝ｼ蜷・縺ｾ縺溘・ 繝｡繝ｼ繝ｫ繧｢繝峨Ξ繧ｹ</label>
+        <input id="login" name="login" type="text" autofocus required />
+      </div>
+      <div class="form-row">
+        <label for="password">繝代せ繝ｯ繝ｼ繝・/label>
+        <input id="password" name="password" type="password" required />
+      </div>
+      <button type="submit" class="btn">繝ｭ繧ｰ繧､繝ｳ</button>
+    </form>
+  </div>
+</body>
+</html>
+
