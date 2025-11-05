@@ -1,0 +1,62 @@
+{% extends "moma/base_component/base.html" %}
+{% load humanize %}
+
+{% block content %}
+  <div class="panel">
+    <div class="panel__title">ウォレット一覧</div>
+    <div class="panel__actions">
+      <a href="{% url 'wallet_create' %}" class="btn">ウォレットを追加</a>
+    </div>
+    <form method="get" class="filters">
+      <div class="field">
+        <label>種別</label>
+        <select name="wallet_type">
+          <option value="">すべて</option>
+          {% for val,label in wallet_type_choices %}
+            <option value="{{ val }}" {% if current.wallet_type == val|stringformat:'s' %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>名称</label>
+        <input type="text" name="q" value="{{ current.q }}" placeholder="名称を含む">
+      </div>
+      <div class="field">
+        <label>残高</label>
+        <input type="number" name="min_balance" value="{{ current.min_balance }}" placeholder="最小"> ～
+        <input type="number" name="max_balance" value="{{ current.max_balance }}" placeholder="最大">
+      </div>
+      <div class="field">
+        <button type="submit" class="btn">絞り込み</button>
+      </div>
+    </form>
+    <div class="table-wrapper">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>名称</th>
+            <th>種別</th>
+            <th>残高</th>
+            <th>締め日</th>
+            <th>引き落とし日</th>
+            <th>限度額</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for w in wallets %}
+            <tr>
+              <td>{{ w.wallet_name|default_if_none:"" }}</td>
+              <td>{{ w.type_display|default_if_none:"" }}</td>
+              <td style="text-align:right">{{ w.wallet_balance|default_if_none:""|intcomma }}</td>
+              <td>{{ w.billing_date|default_if_none:"" }}</td>
+              <td>{{ w.payment_due_date|default_if_none:"" }}</td>
+              <td style="text-align:right">{{ w.credit_limit|default_if_none:""|intcomma }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6">データがありません。</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

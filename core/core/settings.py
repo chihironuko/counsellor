@@ -35,6 +35,7 @@ IS_PRODUCTION = env.bool('IS_PRODUCTION')
 # Application definition
 INSTALLED_APPS = [
         'moma.apps.AppConfig',
+        'tama.apps.AppConfig',
         'django.contrib.admin',
         'django.contrib.auth',
         'django.contrib.contenttypes',
@@ -137,6 +138,7 @@ STATIC_ROOT = os.path.join(BASE_DIR, 'static')
 
 STATICFILES_DIRS = [
         os.path.join(BASE_DIR, 'moma/static'),
+        os.path.join(BASE_DIR, 'tama/static'),
 ]
 
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
@@ -156,7 +158,7 @@ MESSAGE_TAGS = {
 constants_json = open(os.path.join(BASE_DIR, "core") + '/constants.json')
 CONSTANTS = json.load(constants_json)
 LOGIN_URL = '/moma/login/'
-LOGIN_REDIRECT_URL = '/moma/test/' 
+LOGIN_REDIRECT_URL = '/moma/top/' 
 
 # Elasticsearch
 ELASTICSEARCH_HOST = os.getenv('ELASTICSEARCH_HOST', 'localhost')

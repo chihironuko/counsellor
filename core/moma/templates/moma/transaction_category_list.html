@@ -1,0 +1,33 @@
+{% extends "moma/base_component/base.html" %}
+
+{% block content %}
+  <div class="panel">
+    <div class="panel__title">収支カテゴリ一覧</div>
+    <div class="panel__actions">
+      <a href="{% url 'transaction_category_create' %}" class="btn">収支カテゴリを追加</a>
+    </div>
+    <div class="table-wrapper">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>カテゴリ名</th>
+            <th>収支分類</th>
+            <th>親カテゴリ</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in categories %}
+            <tr>
+              <td>{{ c.category_name }}</td>
+              <td>{{ c.type_display }}</td>
+              <td>{% if c.parent_category %}{{ c.parent_category.category_name }}{% endif %}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="3">データがありません。</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}
+

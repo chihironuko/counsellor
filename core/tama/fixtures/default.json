@@ -1,0 +1,60 @@
+[
+    {
+        "model": "tama.schedulecategory",
+        "pk": 1,
+        "fields": {
+            "user_id": 1,
+            "schedule_category_name":"デフォルト",
+            "working_flag": 0,
+            "wage": null,
+            "created_at": "2025-11-18T00:00:00.000Z",
+            "updated_at": "2025-11-18T00:00:00.000Z",
+            "deleted_at": null
+        }
+    },
+    {
+        "model": "tama.schedulecategory",
+        "pk": 2,
+        "fields": {
+            "user_id": 1,
+            "schedule_category_name":"カフェラテ勤務",
+            "working_flag": 1,
+            "wage": 1500,
+            "created_at": "2025-11-18T00:00:00.000Z",
+            "updated_at": "2025-11-18T00:00:00.000Z",
+            "deleted_at": null
+        }
+    },
+    {
+        "model": "tama.schedule",
+        "pk": 1,
+        "fields": {
+            "user_id": 1,
+            "schedule_category_id": 2,
+            "schedule_name": "定例MTG",
+            "start_at":"2025-11-05T12:00:00.000Z",
+            "end_at":"2025-11-05T13:00:00.000Z",
+            "all_day":null,
+            "schedule_detail":"モンスターバンク定例",
+            "created_at": "2025-11-18T00:00:00.000Z",
+            "updated_at": "2025-11-18T00:00:00.000Z",
+            "deleted_at": null
+        }
+    },
+    {
+        "model": "tama.schedule",
+        "pk": 2,
+        "fields": {
+            "user_id": 1,
+            "schedule_category_id": 1,
+            "schedule_name": "休養日",
+            "start_at":null,
+            "end_at":null,
+            "all_day":"2025-11-18",
+            "schedule_detail":"一日休みのうちに買い物に行こうね",
+            "created_at": "2025-11-18T00:00:00.000Z",
+            "updated_at": "2025-11-18T00:00:00.000Z",
+            "deleted_at": null
+        }
+    }
+]

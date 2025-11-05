@@ -1,0 +1,43 @@
+{% load static %}
+<div class="sidebar" id="sidebar">
+    <div class="menu-item" id="toggleSidebar"><i>☰</i><span>Menu</span></div>
+
+    <div class="menu-group">
+        <div class="menu-item accordion-toggle"><i>👤</i><span>アカウント</span><b class="caret">▸</b></div>
+        <div class="submenu">
+            <a class="submenu-item" href="{% url 'wallet_list' %}">ウォレット一覧</a>
+            <a class="submenu-item" href="{% url 'wallet_create' %}">ウォレット追加</a>
+        </div>
+    </div>
+
+    <div class="menu-group">
+        <div class="menu-item accordion-toggle"><i>📄</i><span>収支</span><b class="caret">▸</b></div>
+        <div class="submenu">
+            <a class="submenu-item" href="{% url 'transaction_list' %}">収支一覧</a>
+            <a class="submenu-item" href="{% url 'transaction_create' %}">収支追加</a>
+            <a class="submenu-item" href="{% url 'transaction_category_list' %}">収支カテゴリ一覧</a>
+            <a class="submenu-item" href="{% url 'transaction_category_create' %}">収支カテゴリ追加</a>
+            <a class="submenu-item" href="{% url 'subscription_list' %}">定期収支一覧</a>
+            <a class="submenu-item" href="{% url 'subscription_create' %}">定期収支追加</a>
+        </div>
+    </div>
+
+    <div class="menu-group">
+        <div class="menu-item accordion-toggle"><i>⚙</i><span>Settings</span><b class="caret">▸</b></div>
+        <div class="submenu">
+            <div class="submenu-item">menu1</div>
+            <div class="submenu-item">menu2</div>
+            <div class="submenu-item">menu3</div>
+        </div>
+    </div>
+
+    
+
+    <form action="{% url 'logout' %}" method="post" class="logout-form">
+        {% csrf_token %}
+        <button type="submit" class="menu-item logout-button"><i>🚪</i><span>Logout</span></button>
+    </form>
+
+</div>
+
+<script src="{% static 'js/sidebar.js' %}"></script>

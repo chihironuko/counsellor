@@ -1,0 +1,26 @@
+{% extends "moma/base_component/base.html" %}
+
+{% block content %}
+  <div class="panel">
+    <div class="panel__title">収支カテゴリ追加</div>
+    <form method="post">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="error">{{ form.non_field_errors }}</div>
+      {% endif %}
+      <div class="table-wrapper">
+        <table class="table table--detail">
+          <tbody>
+            <tr><th>カテゴリ名</th><td>{{ form.category_name }}{{ form.category_name.errors }}</td></tr>
+            <tr><th>収支分類</th><td>{{ form.category_type }}{{ form.category_type.errors }}</td></tr>
+            <tr><th>親カテゴリ</th><td>{{ form.parent_category }}{{ form.parent_category.errors }}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top:12px">
+        <button type="submit" class="btn">登録</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}
+

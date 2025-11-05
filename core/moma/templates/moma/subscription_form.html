@@ -1,0 +1,39 @@
+{% extends "moma/base_component/base.html" %}
+{% load static %}
+
+{% block content %}
+  <div class="panel">
+    <div class="panel__title">定期収支追加</div>
+    <form method="post">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="error">{{ form.non_field_errors }}</div>
+      {% endif %}
+      <div class="table-wrapper">
+        <table class="table table--detail">
+          <tbody>
+            <tr><th>ウォレット</th><td>{{ form.wallet_id }}{{ form.wallet_id.errors }}</td></tr>
+            <tr><th>カテゴリ</th><td>{{ form.category_id }}{{ form.category_id.errors }}</td></tr>
+            <tr><th>名称</th><td>{{ form.subscription_name }}{{ form.subscription_name.errors }}</td></tr>
+            <tr><th>金額</th><td>{{ form.subscription_amount }}{{ form.subscription_amount.errors }}</td></tr>
+            <tr><th>請求間隔の種類</th><td>{{ form.billing_cycle_type }}{{ form.billing_cycle_type.errors }}</td></tr>
+            <tr class="row-daily"><th>日数請求間隔</th><td>{{ form.billing_daily_cycle }}{{ form.billing_daily_cycle.errors }}</td></tr>
+            <tr class="row-monthly"><th>月間請求間隔</th><td>{{ form.billing_monthly_cycle }}{{ form.billing_monthly_cycle.errors }}</td></tr>
+            <tr class="row-date"><th>請求日(1-28)</th><td>{{ form.billing_date }}{{ form.billing_date.errors }}</td></tr>
+            <tr><th>初回請求日</th><td>
+              <span class="date-control">
+                {{ form.initial_billing_date }}{{ form.initial_billing_date.errors }}
+                <button type="button" class="btn btn--icon open-picker" data-target="id_initial_billing_date" aria-label="初回請求日カレンダーを開く">📅</button>
+              </span>
+            </td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top:12px">
+        <button type="submit" class="btn">登録</button>
+      </div>
+    </form>
+  </div>
+  <script src="{% static 'js/subscription_form.js' %}"></script>
+{% endblock %}
+
