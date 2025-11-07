@@ -17,6 +17,27 @@ urlpatterns = [
                                 # path('completeestimate/', views.CompleteEstimateView.as_view(), name='complete_estimate'),
                                 # テスト用
                                 path("test/", views.testView.as_view(), name="test"),
+                                path("calendar/", views.ScheduleCalendarView.as_view(), name="tama_calendar"),
+                                path(
+                                        "calendar/<int:year>/<int:month>/<int:day>/",
+                                        views.ScheduleDayDetailView.as_view(),
+                                        name="tama_calendar_day",
+                                ),
+                                path(
+                                        "schedule/new/",
+                                        views.ScheduleCreateView.as_view(),
+                                        name="tama_schedule_create",
+                                ),
+                                path(
+                                        "schedule/<int:pk>/edit/",
+                                        views.ScheduleUpdateView.as_view(),
+                                        name="tama_schedule_edit",
+                                ),
+                                path(
+                                        "schedule/<int:pk>/delete/",
+                                        views.ScheduleDeleteView.as_view(),
+                                        name="tama_schedule_delete",
+                                ),
                         ]
                 ),
         ),
@@ -26,6 +47,7 @@ urlpatterns = [
                 include(
                         [
                                  # path('coupon/', views.CouponGetAPIView.as_view()),
+                                path("schedule/move/", views.ScheduleMoveView.as_view(), name="tama_schedule_move"),
                         ]
                 ),
         ),

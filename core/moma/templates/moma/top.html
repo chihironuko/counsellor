@@ -1,7 +1,350 @@
 {% extends "moma/base_component/base.html" %}
+{% load static %}
+{% load humanize %}
+
 {% block content %}
   <div class="panel">
-    <div class="panel__title">Top Page</div>
-    <p>top page</p>
+    <div class="panel__title">ダッシュボード</div>
+    <div class="panel__actions">
+      <a class="btn" href="?month={{ prev_month_param }}">← 前月</a>
+      <span style="margin:0 12px; font-weight:600">{{ target_month_label }}</span>
+      <a class="btn" href="?month={{ next_month_param }}">翌月 →</a>
+      <a class="btn" href="?">今月</a>
+    </div>
+
+    <div class="kpis" style="display:flex; gap:16px; margin-top:12px; flex-wrap:wrap">
+      <div class="kpi" style="flex:1; min-width:220px; border:1px solid #eee; border-radius:8px; padding:12px;">
+        <div style="font-size:12px; color:#666">合計収入</div>
+        <div style="font-size:20px; font-weight:700; color:#2e7d32; text-align:right">{{ total_income|intcomma }}</div>
+      </div>
+      <div class="kpi" style="flex:1; min-width:220px; border:1px solid #eee; border-radius:8px; padding:12px;">
+        <div style="font-size:12px; color:#666">合計支出</div>
+        <div style="font-size:20px; font-weight:700; color:#c62828; text-align:right">{{ total_expense|intcomma }}</div>
+      </div>
+      <div class="kpi" style="flex:1; min-width:220px; border:1px solid #eee; border-radius:8px; padding:12px;">
+        <div style="font-size:12px; color:#666">合計額（収入-支出）</div>
+        <div style="font-size:20px; font-weight:700; color:{% if net_total >= 0 %}#2e7d32{% else %}#c62828{% endif %}; text-align:right">{{ net_total|intcomma }}</div>
+      </div>
+    </div>
+
+    <div style="margin-top:16px">
+      <div style="font-weight:600; margin-bottom:8px">ウォレット残高</div>
+      <div class="table-wrapper">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>ウォレット名</th>
+              <th style="text-align:right">残高</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for w in wallets %}
+              <tr>
+                <td>{{ w.wallet_name }}</td>
+                <td style="text-align:right">{{ w.wallet_balance|intcomma }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="2">ウォレットがありません。</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid" style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-top:16px">
+      <div>
+        <div style="font-weight:600; margin-bottom:8px">対象月間収支一覧</div>
+        <div class="table-wrapper">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>取引日</th>
+                <th>ウォレット名</th>
+                <th>名称</th>
+                <th>カテゴリ</th>
+                <th>所得分類</th>
+                <th>入金</th>
+                <th>出金</th>
+                <th>残高</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for tx in month_transactions %}
+                <tr>
+                  <td>{{ tx.transaction_date|date:"Y-m-d H:i" }}</td>
+                  <td>{{ tx.wallet_id.wallet_name }}</td>
+                  <td><a href="{% url 'transaction_detail' pk=tx.pk %}">{{ tx.transaction_name }}</a></td>
+                  <td>{{ tx.category_id|default:"未分類" }}</td>
+                  <td>{% if tx.income_category is not None %}{{ tx.get_income_category_display }}{% endif %}</td>
+                  <td style="text-align:right">{% if tx.deposit_amount %}{{ tx.deposit_amount|intcomma }}{% endif %}</td>
+                  <td style="text-align:right">{% if tx.withdrawal_amount %}{{ tx.withdrawal_amount|intcomma }}{% endif %}</td>
+                  <td style="text-align:right">{{ tx.account_balance|intcomma }}</td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="8">データがありません。</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div style="font-weight:600; margin-bottom:8px">収入・支出 合同グラフ</div>
+        <div style="border:1px solid #eee; border-radius:8px; padding:12px;">
+          <div style="display:flex; gap:16px; align-items:flex-start; flex-wrap:wrap;">
+            <div id="combinedPieContainer" style="position:relative; flex:0 1 420px; max-width:100%;">
+              <canvas id="combinedPie" width="420" height="420" aria-label="収入と支出の合同円グラフ" role="img"></canvas>
+              <div id="combinedPieCenter" style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:8px 12px; border-radius:8px; background:rgba(255,255,255,0.85); color:#333; font-weight:600; text-align:center; pointer-events:none; min-width:120px;"></div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:12px; min-width:180px; flex:1 1 220px;">
+              <div>
+                <div style="font-weight:600; margin-bottom:6px">収入</div>
+                <div id="legend-income" style="display:flex; gap:8px; flex-wrap:wrap"></div>
+              </div>
+              <div>
+                <div style="font-weight:600; margin-bottom:6px">支出</div>
+                <div id="legend-expense" style="display:flex; gap:8px; flex-wrap:wrap"></div>
+              </div>
+            </div>
+          </div>
+          {% if not chart_values and not income_chart_values %}
+            <div style="text-align:center; color:#666; margin-top:8px">表示できるデータがありません</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
   </div>
+{% endblock %}
+
+{% block extrascript %}
+  <script>
+    (function(){
+      const incomeLabels = {{ income_chart_labels|safe|default:"[]" }};
+      const incomeData = {{ income_chart_values|safe|default:"[]" }};
+      const expenseLabels = {{ chart_labels|safe|default:"[]" }};
+      const expenseData = {{ chart_values|safe|default:"[]" }};
+
+      const incomeColors = ['#42a5f5','#26c6da','#26a69a','#66bb6a','#9ccc65','#d4e157','#ffee58','#ffca28','#ffa726','#8d6e63','#78909c','#ef5350','#ab47bc','#5c6bc0','#7e57c2'];
+      const expenseColors = ['#ef5350','#ec407a','#ab47bc','#7e57c2','#5c6bc0','#42a5f5','#29b6f6','#26c6da','#26a69a','#66bb6a','#9ccc65','#d4e157','#ffca28','#ffa726','#8d6e63'];
+
+      const canvas = document.getElementById('combinedPie');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      // Scale for crisp rendering
+      const logicalW = canvas.width, logicalH = canvas.height;
+      canvas.width = logicalW * dpr; canvas.height = logicalH * dpr; canvas.style.width = logicalW + 'px'; canvas.style.height = logicalH + 'px';
+      ctx.scale(dpr, dpr);
+
+      const cx = logicalW / 2;
+      const cy = logicalH / 2;
+      const outerRadius = Math.min(cx, cy) - 10; // single combined ring
+      const innerRadius = outerRadius - 28;
+
+      function drawRingSegments(labels, values, colors, clockwise, rOuter, rInner, startAngle, spanAngle) {
+        const segments = [];
+        const total = values.reduce((a,b)=>a+(+b||0), 0);
+        if (!total || !spanAngle) return segments;
+        let cur = startAngle;
+        let measureCur = 0;
+        for (let i=0; i<labels.length; i++) {
+          const val = +values[i] || 0;
+          if (!val) continue;
+          const frac = val / total;
+          const ang = spanAngle * frac;
+          if (!ang) continue;
+          const end = clockwise ? (cur + ang) : (cur - ang);
+          const color = colors[i % colors.length];
+          const measureEnd = measureCur + (spanAngle * frac);
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, rOuter, cur, end, !clockwise);
+          ctx.arc(cx, cy, rInner, end, cur, clockwise);
+          ctx.closePath();
+          ctx.fillStyle = color;
+          ctx.fill();
+
+          segments.push({
+            label: labels[i],
+            value: val,
+            color,
+            clockwise,
+            start: cur,
+            end,
+            measureStart: measureCur,
+            measureEnd,
+          });
+
+          cur = end;
+          measureCur = measureEnd;
+        }
+        return segments;
+      }
+
+      // background rings
+      function drawRingBase(rOuter, rInner, color='#f7f7f7'){
+        ctx.beginPath();
+        ctx.arc(cx, cy, rOuter, 0, Math.PI*2);
+        ctx.arc(cx, cy, rInner, Math.PI*2, 0, true);
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+
+      drawRingBase(outerRadius, innerRadius);   // base
+
+      // Allocate the circle between income (clockwise) and expense (counterclockwise)
+      const sum = arr => arr.reduce((a,b)=>a+(+b||0),0);
+      const totalIncome = sum(incomeData);
+      const totalExpense = sum(expenseData);
+      const grand = totalIncome + totalExpense;
+      const base = -Math.PI/2; // 12 o'clock
+      const incomeSpan = grand ? (Math.PI*2) * (totalIncome / grand) : 0;
+      const expenseSpan = (Math.PI*2) - incomeSpan;
+
+      // income: clockwise (右回り) from base
+      const incomeSegments = drawRingSegments(incomeLabels, incomeData, incomeColors, true,  outerRadius, innerRadius, base, incomeSpan);
+      // expense: counterclockwise (左回り) from base
+      const expenseSegments = drawRingSegments(expenseLabels, expenseData, expenseColors, false, outerRadius, innerRadius, base, expenseSpan);
+
+      function buildLegend(containerId, labels, values, colors){
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        el.innerHTML = '';
+        for (let i=0; i<labels.length; i++){
+          if (!(+values[i]||0)) continue;
+          const item = document.createElement('div');
+          item.style.display = 'flex';
+          item.style.alignItems = 'center';
+          item.style.gap = '6px';
+          const sw = document.createElement('span');
+          sw.style.display = 'inline-block';
+          sw.style.width = '12px';
+          sw.style.height = '12px';
+          sw.style.borderRadius = '2px';
+          sw.style.background = colors[i % colors.length];
+          const label = document.createElement('span');
+          label.textContent = labels[i];
+          item.appendChild(sw);
+          item.appendChild(label);
+          el.appendChild(item);
+        }
+      }
+
+      buildLegend('legend-income', incomeLabels, incomeData, incomeColors);
+      buildLegend('legend-expense', expenseLabels, expenseData, expenseColors);
+
+      const container = document.getElementById('combinedPieContainer');
+      if (!container) return;
+      const centerLabel = document.getElementById('combinedPieCenter');
+      if (centerLabel) {
+        if (grand > 0) {
+          const formatPercent = (value) => {
+            const pct = (value / grand) * 100;
+            const text = pct.toFixed(1);
+            return text.endsWith('.0') ? text.slice(0, -2) : text;
+          };
+          const formatterJPY = new Intl.NumberFormat('ja-JP');
+          const incomePct = formatPercent(totalIncome);
+          const expensePct = formatPercent(totalExpense);
+          const incomeAmount = formatterJPY.format(Math.round(totalIncome));
+          const expenseAmount = formatterJPY.format(Math.round(totalExpense));
+          centerLabel.innerHTML = `
+            <div>支出 : 収入</div>
+            <div>${expensePct}% : ${incomePct}%</div>
+            <div>${expenseAmount}円 : ${incomeAmount}円</div>
+          `;
+        } else {
+          centerLabel.textContent = 'データなし';
+        }
+      }
+
+      const tooltip = document.createElement('div');
+      tooltip.id = 'combinedPieTooltip';
+      tooltip.style.position = 'absolute';
+      tooltip.style.pointerEvents = 'none';
+      tooltip.style.background = 'rgba(0,0,0,0.75)';
+      tooltip.style.color = '#fff';
+      tooltip.style.padding = '6px 8px';
+      tooltip.style.borderRadius = '4px';
+      tooltip.style.fontSize = '12px';
+      tooltip.style.display = 'none';
+      tooltip.style.whiteSpace = 'nowrap';
+      container.appendChild(tooltip);
+
+      const formatter = new Intl.NumberFormat('ja-JP');
+      const TAU = Math.PI * 2;
+
+      function normalizePositive(value) {
+        return ((value % TAU) + TAU) % TAU;
+      }
+
+      function handleMouseMove(event) {
+        if (!incomeSegments.length && !expenseSegments.length) {
+          tooltip.style.display = 'none';
+          canvas.style.cursor = 'default';
+          return;
+        }
+
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = logicalW / rect.width;
+        const scaleY = logicalH / rect.height;
+        const x = (event.clientX - rect.left) * scaleX;
+        const y = (event.clientY - rect.top) * scaleY;
+        const dx = x - cx;
+        const dy = y - cy;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+
+        if (dist < innerRadius || dist > outerRadius) {
+          tooltip.style.display = 'none';
+          canvas.style.cursor = 'default';
+          return;
+        }
+
+        const theta = Math.atan2(cy - y, x - cx);
+        const cwAngle = normalizePositive(Math.PI / 2 - theta);
+        const ccwAngle = normalizePositive(theta - Math.PI / 2);
+
+        let target = null;
+        if (incomeSegments.length && incomeSpan > 0 && cwAngle <= incomeSpan + 1e-6) {
+          target = incomeSegments.find(seg => cwAngle + 1e-6 >= seg.measureStart && cwAngle <= seg.measureEnd + 1e-6);
+          if (target) target.dataset = '収入';
+        }
+
+        if (!target && expenseSegments.length && expenseSpan > 0 && ccwAngle <= expenseSpan + 1e-6) {
+          target = expenseSegments.find(seg => ccwAngle + 1e-6 >= seg.measureStart && ccwAngle <= seg.measureEnd + 1e-6);
+          if (target) target.dataset = '支出';
+        }
+
+        if (!target) {
+          tooltip.style.display = 'none';
+          canvas.style.cursor = 'default';
+          return;
+        }
+
+        const amountText = formatter.format(Math.round(target.value));
+        tooltip.textContent = `${target.dataset} ${target.label}：${amountText} 円`;
+        tooltip.style.display = 'block';
+
+        const width = tooltip.offsetWidth;
+        const height = tooltip.offsetHeight;
+        let left = x + 12;
+        let top = y + 12;
+        if (left + width > logicalW) left = x - width - 12;
+        if (top + height > logicalH) top = y - height - 12;
+        tooltip.style.left = `${Math.max(0, left)}px`;
+        tooltip.style.top = `${Math.max(0, top)}px`;
+        canvas.style.cursor = 'pointer';
+      }
+
+      function handleMouseLeave() {
+        tooltip.style.display = 'none';
+        canvas.style.cursor = 'default';
+      }
+
+      canvas.addEventListener('mousemove', handleMouseMove);
+      canvas.addEventListener('mouseleave', handleMouseLeave);
+    })();
+  </script>
 {% endblock %}

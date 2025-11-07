@@ -1,3 +1,6 @@
 # viewsのインポート
 from tama.views.test import *
+from tama.views.calendar import ScheduleCalendarView, ScheduleDayDetailView
+from tama.views.api.schedule_move import ScheduleMoveView
+from tama.views.schedule import ScheduleCreateView, ScheduleUpdateView, ScheduleDeleteView
 # from moma.views.admin.XXX import Xxx

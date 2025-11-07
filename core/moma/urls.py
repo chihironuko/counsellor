@@ -22,6 +22,7 @@ urlpatterns = [
                                 path("top/", views.topView.as_view(), name="top"),
                                 path("transactions/", views.TransactionListView.as_view(), name="transaction_list"),
                                 path("transactions/<int:pk>/", views.TransactionDetailView.as_view(), name="transaction_detail"),
+                                path("transactions/<int:pk>/edit/", views.TransactionUpdateView.as_view(), name="transaction_update"),
                                 path("transactions/new/", views.TransactionCreateView.as_view(), name="transaction_create"),
                                 path("categories/", views.TransactionCategoryListView.as_view(), name="transaction_category_list"),
                                 path("categories/new/", views.TransactionCategoryCreateView.as_view(), name="transaction_category_create"),

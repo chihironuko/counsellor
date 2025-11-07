@@ -50,6 +50,18 @@ class Schedule(models.Model):
         blank=True,
         null=True
     )
+    
+    schedule_status = models.BooleanField(
+        verbose_name='予定完了フラグ',
+        default=False
+    )
+
+    schedule_color = models.CharField(
+        verbose_name='予定色',
+        max_length=7,
+        blank=True,
+        null=True
+    )
 
     created_at = models.DateTimeField(
         verbose_name='登録日時',
