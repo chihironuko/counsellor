@@ -8,16 +8,38 @@
   const rowMonthly = document.querySelector('.row-monthly');
   const rowDate = document.querySelector('.row-date');
 
-  function updateVisibility(){
+  function clearInput(el){
+    if (!el) return;
+    el.value = '';
+  }
+
+  function updateVisibility(isChangeEvent){
     const v = cycle ? Number(cycle.value) : null; // 0:N日,1:月末,2:月初,3:毎月同日
-    if (rowDaily) rowDaily.style.display = (v === 0) ? '' : 'none';
-    if (rowMonthly) rowMonthly.style.display = (v === 1 || v === 2) ? '' : 'none';
-    if (rowDate) rowDate.style.display = (v === 3) ? '' : 'none';
+    const dailyInput = byName('billing_daily_cycle');
+    const monthlyInput = byName('billing_monthly_cycle');
+    const dateInput = byName('billing_date');
+
+    const showDaily = (v === 0);
+    const showMonthly = (v === 1 || v === 2);
+    const showDate = (v === 3);
+
+    if (rowDaily) {
+      rowDaily.style.display = showDaily ? '' : 'none';
+      if (!showDaily && isChangeEvent) clearInput(dailyInput);
+    }
+    if (rowMonthly) {
+      rowMonthly.style.display = showMonthly ? '' : 'none';
+      if (!showMonthly && isChangeEvent) clearInput(monthlyInput);
+    }
+    if (rowDate) {
+      rowDate.style.display = showDate ? '' : 'none';
+      if (!showDate && isChangeEvent) clearInput(dateInput);
+    }
   }
 
   if (cycle){
-    cycle.addEventListener('change', updateVisibility);
-    updateVisibility();
+    cycle.addEventListener('change', function(){ updateVisibility(true); });
+    updateVisibility(false);
   }
 
   // date-time picker open button

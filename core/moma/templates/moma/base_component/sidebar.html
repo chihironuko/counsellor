@@ -13,6 +13,7 @@
     <div class="menu-group">
         <div class="menu-item accordion-toggle"><i>📄</i><span>収支</span><b class="caret">▸</b></div>
         <div class="submenu">
+            <a class="submenu-item" href="{% url 'top' %}">ダッシュボード</a>
             <a class="submenu-item" href="{% url 'transaction_list' %}">収支一覧</a>
             <a class="submenu-item" href="{% url 'transaction_create' %}">収支追加</a>
             <a class="submenu-item" href="{% url 'transaction_category_list' %}">収支カテゴリ一覧</a>
@@ -40,4 +41,4 @@
 
 </div>
 
-<script src="{% static 'js/sidebar.js' %}"></script>
+<script src="{% static 'moma/js/sidebar.js' %}"></script>

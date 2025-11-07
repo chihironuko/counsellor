@@ -4,6 +4,9 @@
 {% block content %}
   <div class="panel">
     <div class="panel__title">収支詳細</div>
+    <div class="panel__actions" style="margin-bottom:12px">
+      <a href="{% url 'transaction_update' pk=tx.pk %}" class="btn">この収支を編集</a>
+    </div>
     <div class="table-wrapper">
       <table class="table table--detail">
         <tbody>
@@ -24,4 +27,3 @@
     </div>
   </div>
 {% endblock %}
-

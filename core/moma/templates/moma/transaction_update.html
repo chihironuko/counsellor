@@ -1,0 +1,34 @@
+{% extends "moma/base_component/base.html" %}
+{% load static %}
+
+{% block content %}
+  <div class="panel">
+    <div class="panel__title">収支編集</div>
+    <form method="post">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="error">{{ form.non_field_errors }}</div>
+      {% endif %}
+      <div class="table-wrapper">
+        <table class="table table--detail">
+          <tbody>
+            <tr><th>ウォレット</th><td>{{ form.wallet_id }}{{ form.wallet_id.errors }}</td></tr>
+            <tr><th>取引日</th><td>{{ form.transaction_date }}{{ form.transaction_date.errors }}</td></tr>
+            <tr><th>名称</th><td>{{ form.transaction_name }}{{ form.transaction_name.errors }}</td></tr>
+            <tr><th>カテゴリ</th><td>{{ form.category_id }}{{ form.category_id.errors }}</td></tr>
+            <tr><th>所得分類</th><td>{{ form.income_category }}{{ form.income_category.errors }}</td></tr>
+            <tr><th>入金</th><td>{{ form.deposit_amount }}{{ form.deposit_amount.errors }}</td></tr>
+            <tr><th>出金</th><td>{{ form.withdrawal_amount }}{{ form.withdrawal_amount.errors }}</td></tr>
+            <tr><th>備考</th><td>{{ form.remarks }}{{ form.remarks.errors }}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top:12px">
+        <button type="submit" class="btn">更新</button>
+        <a href="{% url 'transaction_detail' pk=transaction.pk %}" class="btn btn--secondary" style="margin-left:8px">戻る</a>
+      </div>
+    </form>
+  </div>
+  <script>window.CATEGORIES_META = {{ categories_meta_json|safe }};</script>
+  <script src="{% static 'moma/js/transaction_form.js' %}"></script>
+{% endblock %}

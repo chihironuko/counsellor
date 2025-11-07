@@ -56,5 +56,21 @@
             "updated_at": "2025-11-18T00:00:00.000Z",
             "deleted_at": null
         }
+    },
+    {
+        "model": "tama.schedule",
+        "pk": 3,
+        "fields": {
+            "user_id": 1,
+            "schedule_category_id": 2,
+            "schedule_name": "定例MTG",
+            "start_at":"2025-11-06T12:00:00.000Z",
+            "end_at":"2025-11-06T13:00:00.000Z",
+            "all_day":null,
+            "schedule_detail":"モンスターバンク定例",
+            "created_at": "2025-11-18T00:00:00.000Z",
+            "updated_at": "2025-11-18T00:00:00.000Z",
+            "deleted_at": null
+        }
     }
 ]
