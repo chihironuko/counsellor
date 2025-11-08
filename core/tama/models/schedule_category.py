@@ -1,6 +1,6 @@
 from django.db import models
 from tama.constants.choices import WORKING_FLAG
-from moma.models.user import User
+from toma.models.user import User
 from django.core.exceptions import ValidationError
 
 class ScheduleCategory(models.Model):

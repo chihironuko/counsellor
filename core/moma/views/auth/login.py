@@ -1,20 +1,18 @@
 from django.shortcuts import render, redirect
 from django.views import View
 from django.contrib.auth import authenticate, login, get_user_model
-from django.urls import reverse
-
 
 class LoginView(View):
     template_name = "moma/login.html"
 
     def get(self, request):
         if request.user.is_authenticated:
-            return redirect("top")
+            return redirect("/toma/top/")
         return render(request, self.template_name, {"error": None})
 
     def post(self, request):
         if request.user.is_authenticated:
-            return redirect("top")
+            return redirect("/toma/top/")
 
         login_input = request.POST.get("login", "").strip()
         password = request.POST.get("password", "")
@@ -33,8 +31,7 @@ class LoginView(View):
         user = authenticate(request, username=username, password=password)
         if user is not None:
             login(request, user)
-            next_url = request.GET.get("next") or reverse("top")
+            next_url = request.GET.get("next") or "/toma/top/"
             return redirect(next_url)
 
         return render(request, self.template_name, {"error": "ログインに失敗しました。入力内容を確認してください。"})
-

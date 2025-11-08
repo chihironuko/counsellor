@@ -1,0 +1,15 @@
+{% with title=header_title|default:sidebar_title|default:"TAMA" %}
+{% with subtitle=header_subtitle|default:sidebar_subtitle %}
+<div class="tama-header" role="banner">
+    <div class="tama-header__brand">
+        <span class="tama-header__title" aria-label="{{ title }}">{{ title }}</span>
+        {% if subtitle %}
+            <span class="tama-header__subtitle">{{ subtitle }}</span>
+        {% endif %}
+    </div>
+    {% if header_meta %}
+        <div class="tama-header__meta">{{ header_meta }}</div>
+    {% endif %}
+</div>
+{% endwith %}
+{% endwith %}

@@ -1,12 +1,13 @@
 from django.db import models
-from moma.models import user, wallet, transaction_category
+from toma.models.user import User
+from moma.models import wallet, transaction_category
 from moma.constants.choices import INCOME_CATEGORY
 from django.core.exceptions import ValidationError
 
 
 class Transaction(models.Model):
     user_id = models.ForeignKey(
-        'User',
+        User,
         verbose_name='ユーザーID',
         related_name='transaction',
         on_delete=models.CASCADE,

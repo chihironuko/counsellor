@@ -4,34 +4,37 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>タスクカレンダー | {{ target_date|date:"Y年n月j日" }}</title>
+    <title>1日のスケジュール | {{ target_date|date:"Y年n月j日" }}</title>
     <link rel="stylesheet" href="{% static 'tama/css/common.css' %}">
+    <link rel="stylesheet" href="{% static 'tama/css/sidebar.css' %}">
     <link rel="stylesheet" href="{% static 'tama/css/calendar_day.css' %}">
 </head>
-<body data-date="{{ target_date|date:'Y-m-d' }}">
-    <div class="page">
+<body class="layout-with-sidebar" data-date="{{ target_date|date:'Y-m-d' }}">
+    {% include "tama/components/sidebar.html" with sidebar_items=sidebar_items sidebar_title=sidebar_title sidebar_subtitle=sidebar_subtitle %}
+    <div class="page page--with-sidebar">
+        {% include "tama/components/header.html" with header_title=sidebar_title header_subtitle=sidebar_subtitle %}
         <header class="header">
             <h1 class="header__title">{{ target_date|date:"Y年n月j日" }}（{{ weekday_label }}）</h1>
             <div class="header__meta">
                 {% if timezone_label %}<span>{{ timezone_label }}</span>{% endif %}
-                <span>予定一覧</span>
+                <span>スケジュール</span>
             </div>
         </header>
 
         <div class="controls">
             <div class="controls__group">
-                <a class="btn" href="{{ prev_day_url }}">← 前日</a>
-                <a class="btn" href="{{ next_day_url }}">翌日 →</a>
+                <a class="btn" href="{{ prev_day_url }}">前日</a>
+                <a class="btn" href="{{ next_day_url }}">翌日</a>
             </div>
             <div class="controls__group">
                 <a class="btn btn--today {% if is_today %}is-today{% endif %}" href="{{ today_url }}">今日</a>
-                <a class="btn" href="{{ month_url }}">月カレンダー</a>
+                <a class="btn" href="{{ month_url }}">月表示へ</a>
             </div>
         </div>
 
         {% if all_day_events %}
             <section class="all-day">
-                <div class="all-day__title">終日予定</div>
+                <div class="all-day__title">終日タスク</div>
                 <div class="all-day__list">
                     {% for event in all_day_events %}
                         <div class="all-day__event {% if event.color %}all-day__event--custom{% endif %}" style="{% if event.color %}background: {{ event.color }}1f; border-left-color: {{ event.color }}; color: {{ event.color }};{% endif %}">
@@ -71,16 +74,18 @@
                                  style="top: calc({{ event.start_minutes }} * var(--minute-height));
                                         height: calc({{ event.duration_minutes }} * var(--minute-height));
                                         {% if event.color %}border-left-color: {{ event.color }}; background: {{ event.color }}26;{% endif %}">
-                                <div class="timeline-event__time">{{ event.time }}</div>
-                                <div class="timeline-event__name">{{ event.name }}</div>
-                                {% if event.category %}
-                                    <div class="timeline-event__badge" style="{% if event.color %}background: {{ event.color }}18; color: {{ event.color }};{% endif %}">{{ event.category }}</div>
-                                {% endif %}
+                                <div class="timeline-event__header">
+                                    <span class="timeline-event__time">{{ event.time }}</span>
+                                    <span class="timeline-event__name">{{ event.name }}</span>
+                                    {% if event.category %}
+                                        <span class="timeline-event__badge" style="{% if event.color %}background: {{ event.color }}18; color: {{ event.color }};{% endif %}">{{ event.category }}</span>
+                                    {% endif %}
+                                </div>
                                 {% if event.spans_before or event.spans_after %}
                                     <div class="timeline-event__meta">
                                         {% if event.spans_before %}前日から継続{% endif %}
                                         {% if event.spans_before and event.spans_after %} / {% endif %}
-                                        {% if event.spans_after %}翌日へ続く{% endif %}
+                                        {% if event.spans_after %}翌日に継続{% endif %}
                                     </div>
                                 {% endif %}
                             </div>
@@ -106,8 +111,8 @@
                             <button class="event-popover__close" type="button" aria-label="閉じる">&times;</button>
                             <div class="create-popover__title">新しい予定を作成</div>
                             <div class="create-popover__time" id="createPopoverTime"></div>
-                            <div class="create-popover__helper">30分刻みで開始、デフォルト1時間で作成します。</div>
-                            <a class="event-popover__action event-popover__action--primary" id="createPopoverCreateButton" href="#">作成画面を開く</a>
+                            <div class="create-popover__helper">30分刻みで開始と終了を選択できます。</div>
+                            <a class="event-popover__action event-popover__action--primary" id="createPopoverCreateButton" href="#">この時間で作成</a>
                         </div>
                     </div>
                 </div>
@@ -115,7 +120,7 @@
         </section>
 
         {% if not all_day_events and not timeline_events %}
-            <div class="empty">この日の予定はありません。</div>
+            <div class="empty">この日には予定がありません。</div>
         {% endif %}
     </div>
                 <script>
@@ -194,7 +199,7 @@
                 if (!before && !after) return '';
                 const labels = [];
                 if (before) labels.push('前日から継続');
-                if (after) labels.push('翌日へ続く');
+                if (after) labels.push('翌日に継続');
                 return labels.join(' / ');
             }
 
@@ -389,7 +394,7 @@
                     hidePopover();
                 }).catch(err => {
                     console.error(err);
-                    window.alert('削除に失敗しました。もう一度お試しください。');
+                    window.alert('削除に失敗しました。時間をおいて再度お試しください。');
                     deleteInFlight = false;
                     if (popoverFields.deleteButton){
                         popoverFields.deleteButton.disabled = false;
@@ -604,5 +609,6 @@
 
 
 
+    <script src="{% static 'tama/js/sidebar.js' %}"></script>
 </body>
 </html>

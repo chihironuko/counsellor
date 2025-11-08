@@ -1,5 +1,5 @@
 from django.db import models
-from moma.models.user import User
+from toma.models.user import User
 from tama.models.schedule_category import ScheduleCategory
 from django.core.exceptions import ValidationError
 

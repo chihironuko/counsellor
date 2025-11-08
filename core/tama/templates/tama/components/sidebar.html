@@ -1,0 +1,45 @@
+{% load static %}
+<div class="sidebar" id="sidebar">
+    <div class="menu-item menu-item--static" id="toggleSidebar">
+        <i>☰</i>
+        <span>Menu</span>
+    </div>
+
+    <div class="menu-group">
+        <div class="menu-item accordion-toggle" role="button" tabindex="0" aria-expanded="false">
+            <i>SYS</i>
+            <span>システム</span>
+            <b class="caret">&#9656;</b>
+        </div>
+        <div class="submenu">
+            <a class="submenu-item{% if request.path == '/toma/top/' %} submenu-item--active{% endif %}" href="/toma/top/">
+                総合管理
+            </a>
+            <a class="submenu-item{% if request.path == '/tama/top/' %} submenu-item--active{% endif %}" href="{% url 'tama_top' %}">
+                予定管理
+            </a>
+            <a class="submenu-item{% if request.path == '/moma/top/' %} submenu-item--active{% endif %}" href="/moma/top/">
+                金銭管理
+            </a>
+        </div>
+    </div>
+
+    {% for item in sidebar_items %}
+        <a class="menu-item {% if item.active %}menu-item--active{% endif %}"
+           href="{{ item.url }}">
+            {% if item.icon %}
+                <i>{{ item.icon }}</i>
+            {% endif %}
+            <span>{{ item.label }}</span>
+        </a>
+    {% empty %}
+        <div class="menu-item"><span>メニューが設定されていません</span></div>
+    {% endfor %}
+
+    <div class="sidebar-footer">
+        <a class="menu-item logout-button menu-item--static" href="{% url 'logout' %}">
+            <i>⇦</i>
+            <span>ログアウト</span>
+        </a>
+    </div>
+</div>

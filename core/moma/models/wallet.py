@@ -1,6 +1,6 @@
 from django.db import models
 from moma.constants.choices import WALLET_TYPE
-from moma.models.user import User
+from toma.models.user import User
 from django.core.exceptions import ValidationError
 
 class Wallet(models.Model):

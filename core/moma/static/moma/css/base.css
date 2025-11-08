@@ -1,4 +1,4 @@
-﻿body {
+body {
     margin: 0;
     font-family: sans-serif;
 }
@@ -55,6 +55,23 @@
     display: none;
     transition: opacity 0.3s;
 }
+
+.menu-item--static {
+    justify-content: flex-start !important;
+    gap: 10px;
+    padding: 15px 12px;
+}
+
+.menu-item--static i {
+    width: 30px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.sidebar:not(.open) .menu-item--static span {
+    display: none !important;
+}
+
 
 /* ラベル表示 */
 .sidebar.open .menu-item span {

@@ -34,6 +34,7 @@ IS_PRODUCTION = env.bool('IS_PRODUCTION')
 
 # Application definition
 INSTALLED_APPS = [
+        'toma.apps.AppConfig',
         'moma.apps.AppConfig',
         'tama.apps.AppConfig',
         'django.contrib.admin',
@@ -114,7 +115,7 @@ AUTH_PASSWORD_VALIDATORS = [
         },
 ]
 
-AUTH_USER_MODEL = 'moma.User'
+AUTH_USER_MODEL = 'toma.User'
 
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
@@ -137,6 +138,7 @@ STATIC_URL = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'static')
 
 STATICFILES_DIRS = [
+        os.path.join(BASE_DIR, 'toma/static'),
         os.path.join(BASE_DIR, 'moma/static'),
         os.path.join(BASE_DIR, 'tama/static'),
 ]
@@ -157,8 +159,8 @@ MESSAGE_TAGS = {
 
 constants_json = open(os.path.join(BASE_DIR, "core") + '/constants.json')
 CONSTANTS = json.load(constants_json)
-LOGIN_URL = '/moma/login/'
-LOGIN_REDIRECT_URL = '/moma/top/' 
+LOGIN_URL = '/toma/login/'
+LOGIN_REDIRECT_URL = '/toma/top/' 
 
 # Elasticsearch
 ELASTICSEARCH_HOST = os.getenv('ELASTICSEARCH_HOST', 'localhost')

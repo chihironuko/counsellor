@@ -2,10 +2,18 @@
 (function () {
   const sidebar = document.getElementById('sidebar');
   const toggleBtn = document.getElementById('toggleSidebar');
+  const groups = Array.from(document.querySelectorAll('#sidebar .menu-group'));
+
+  const closeAllGroups = () => {
+    groups.forEach((group) => group.classList.remove('open'));
+  };
 
   if (toggleBtn && sidebar) {
     toggleBtn.addEventListener('click', () => {
-      sidebar.classList.toggle('open');
+      const isOpen = sidebar.classList.toggle('open');
+      if (!isOpen) {
+        closeAllGroups();
+      }
     });
   }
 
@@ -16,17 +24,17 @@
     });
     sidebar.addEventListener('mouseleave', () => {
       sidebar.classList.remove('open');
+      closeAllGroups();
     });
   }
 
   // Accordion: single-open behavior
-  const groups = Array.from(document.querySelectorAll('#sidebar .menu-group'));
   groups.forEach((group) => {
     const header = group.querySelector('.accordion-toggle');
     if (!header) return;
     header.addEventListener('click', () => {
       const isOpen = group.classList.contains('open');
-      groups.forEach((g) => g.classList.remove('open'));
+      closeAllGroups();
       if (!isOpen) group.classList.add('open');
     });
   });

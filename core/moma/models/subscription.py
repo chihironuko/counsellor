@@ -1,11 +1,12 @@
 from django.db import models
 from moma.constants.choices import BILLING_CYCLE_TYPE
-from moma.models import user, wallet, transaction_category
+from toma.models.user import User
+from moma.models import wallet, transaction_category
 from django.core.exceptions import ValidationError
 
 class Subscription(models.Model):
     user_id = models.ForeignKey(
-        'User',
+        User,
         verbose_name='ユーザーID',
         related_name='subscription',
         on_delete=models.CASCADE

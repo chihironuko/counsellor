@@ -6,10 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>タスクカレンダー</title>
     <link rel="stylesheet" href="{% static 'tama/css/common.css' %}">
+    <link rel="stylesheet" href="{% static 'tama/css/sidebar.css' %}">
     <link rel="stylesheet" href="{% static 'tama/css/calendar.css' %}">
 </head>
-<body>
-    <div class="page">
+<body class="layout-with-sidebar">
+    {% include "tama/components/sidebar.html" with sidebar_items=sidebar_items sidebar_title=sidebar_title sidebar_subtitle=sidebar_subtitle %}
+    <div class="page page--with-sidebar">
+        {% include "tama/components/header.html" with header_title=sidebar_title header_subtitle=sidebar_subtitle %}
         <h1>タスクカレンダー</h1>
         <div class="calendar-nav">
             <div class="calendar-nav__group">
@@ -64,5 +67,6 @@
             </table>
         </div>
     </div>
+    <script src="{% static 'tama/js/sidebar.js' %}"></script>
 </body>
 </html>

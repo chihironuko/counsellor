@@ -9,6 +9,7 @@ from django.views.generic import CreateView, UpdateView, View
 
 from tama.forms import ScheduleForm
 from tama.models.schedule import Schedule
+from tama.views.sidebar import build_sidebar_context
 
 
 def _resolve_target_date(schedule: Schedule):
@@ -107,6 +108,7 @@ class ScheduleCreateView(LoginRequiredMixin, CreateView):
                 "cancel_url": cancel_url,
             }
         )
+        ctx.update(build_sidebar_context("calendar"))
         return ctx
 
 
@@ -147,6 +149,7 @@ class ScheduleUpdateView(LoginRequiredMixin, UpdateView):
                 "cancel_url": self.get_success_url(),
             }
         )
+        ctx.update(build_sidebar_context("calendar"))
         return ctx
 
     def get_form_kwargs(self):
