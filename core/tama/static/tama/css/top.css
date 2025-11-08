@@ -75,6 +75,10 @@
     flex: 1;
 }
 
+.top-timeline .timeline-wrapper {
+    margin-top: 0;
+}
+
 .timeline-empty {
     border: 1px dashed var(--border);
     border-radius: 16px;

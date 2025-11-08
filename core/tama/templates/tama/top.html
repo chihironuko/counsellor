@@ -1,10 +1,10 @@
-﻿{% load static %}
+{% load static %}
 <!DOCTYPE html>
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TAMA | 譛ｬ譌･縺ｮ繧ｿ繧､繝繝ｩ繧､繝ｳ</title>
+    <title>TAMA | 本日のタイムライン</title>
     <link rel="stylesheet" href="{% static 'tama/css/common.css' %}">
     <link rel="stylesheet" href="{% static 'tama/css/sidebar.css' %}">
     <link rel="stylesheet" href="{% static 'tama/css/calendar_day.css' %}">
@@ -17,19 +17,19 @@
 
         <section class="top-header">
             <div>
-                <h1 class="top-header__title">譛ｬ譌･縺ｮ繧ｿ繧､繝繝ｩ繧､繝ｳ</h1>
-                <p class="top-header__date">{{ target_date|date:"Y蟷ｴn譛・譌･" }}・・{ weekday_label }}・・/p>
+                <h1 class="top-header__title">本日のタイムライン</h1>
+                <p class="top-header__date">{{ target_date|date:"Y年n月j日" }}（{{ weekday_label }}）</p>
             </div>
             <div class="top-header__actions">
-                <a class="btn" href="{{ day_detail_url }}">1譌･隧ｳ邏ｰ縺ｸ</a>
+                <a class="btn" href="{{ day_detail_url }}">1日詳細へ</a>
                 <a class="btn" href="{{ week_url }}">週間タイムライン</a>
-                <a class="btn" href="{{ calendar_url }}">繧ｫ繝ｬ繝ｳ繝繝ｼ縺ｸ</a>
+                <a class="btn" href="{{ calendar_url }}">カレンダーへ</a>
             </div>
         </section>
 
         {% if all_day_events %}
             <section class="all-day">
-                <div class="all-day__title">邨よ律繧ｿ繧ｹ繧ｯ</div>
+                <div class="all-day__title">終日タスク</div>
                 <div class="all-day__list">
                     {% for event in all_day_events %}
                         <div class="all-day__event {% if event.color %}all-day__event--custom{% endif %}"
@@ -48,10 +48,12 @@
             <aside class="top-summary-card">
                 <div class="top-summary-card__label">PAID HOURS</div>
                 <p class="top-summary-card__value">{{ paid_duration_label }}</p>
-                <p class="top-summary-card__hours">{{ paid_hours|floatformat:1 }}譎る俣</p>
-                <p class="top-summary-card__count">蟇ｾ雎｡繧ｿ繧ｹ繧ｯ {{ paid_task_count }}莉ｶ</p>
+                <p class="top-summary-card__hours">{{ paid_hours|floatformat:1 }}時間</p>
+                <p class="top-summary-card__count">対象タスク {{ paid_task_count }}件</p>
                 <p class="top-summary-card__note">
-                    譎らｵｦ縺瑚ｨｭ螳壹＆繧後※縺・ｋ繧ｿ繧ｹ繧ｯ縺ｮ蜷郁ｨ域凾髢薙〒縺吶・                    繧ｫ繝ｬ繝ｳ繝繝ｼ荳翫〒蝣ｱ驟ｬ縺檎匱逕溘☆繧区凾髢薙ｒ謚頑升縺ｧ縺阪∪縺吶・                </p>
+                    時給が設定されているタスクの合計時間です。
+                    カレンダー上で報酬が発生する時間を把握できます。
+                </p>
             </aside>
             <div class="top-timeline">
                 <section class="timeline-wrapper">
@@ -83,7 +85,7 @@
                                         </div>
                                     {% endfor %}
                                 {% else %}
-                                    <div class="timeline-empty">譛ｬ譌･縺ｮ繧ｿ繧､繝繝ｩ繧､繝ｳ縺ｫ逋ｻ骭ｲ縺輔ｌ縺溘ち繧ｹ繧ｯ縺ｯ縺ゅｊ縺ｾ縺帙ｓ縲・/div>
+                                    <div class="timeline-empty">本日のタイムラインに登録されたタスクはありません。</div>
                                 {% endif %}
                             </div>
                         </div>
@@ -93,7 +95,7 @@
         </section>
 
         {% if not all_day_events and not timeline_events %}
-            <div class="empty">譛ｬ譌･縺ｮ莠亥ｮ壹・縺ｾ縺逋ｻ骭ｲ縺輔ｌ縺ｦ縺・∪縺帙ｓ縲・/div>
+            <div class="empty">本日の予定は登録されていません。</div>
         {% endif %}
     </div>
     <script src="{% static 'tama/js/sidebar.js' %}"></script>
