@@ -16,8 +16,11 @@ class WalletForm(forms.ModelForm):
         ]
         widgets = {
             "wallet_balance": forms.NumberInput(attrs={"min": 0, "step": 1}),
-            "billing_date": forms.NumberInput(attrs={"min": 1, "max": 31, "step": 1}),
-            "payment_due_date": forms.NumberInput(attrs={"min": 1, "max": 31, "step": 1}),
+            "billing_date": forms.NumberInput(
+                attrs={"min": 1, "max": 99, "step": 1, "data-allow-extended-max": 28}
+            ),
+            "payment_due_date": forms.NumberInput(
+                attrs={"min": 1, "max": 99, "step": 1, "data-allow-extended-max": 28}
+            ),
             "credit_limit": forms.NumberInput(attrs={"min": 0, "step": 1}),
         }
-

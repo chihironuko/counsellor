@@ -36,6 +36,40 @@
     }
     if (typeSel){ typeSel.addEventListener('change', update); update(); }
   })();
+
+  // 締め日・引き落とし日の入力値を 1-28 または 99 に制限
+  (function(){
+    const fieldNames = ["billing_date", "payment_due_date"];
+    const isAllowedValue = (raw, input) => {
+      if (raw === "" || raw === null) {
+        return true;
+      }
+      const num = Number(raw);
+      if (!Number.isInteger(num)) {
+        return false;
+      }
+      const baseMax = Number(input?.dataset.allowExtendedMax ?? 28);
+      return (num >= 1 && num <= baseMax) || num === 99;
+    };
+    const applyValidation = (input) => {
+      if (!input) {
+        return;
+      }
+      input.addEventListener("input", () => {
+        if (isAllowedValue(input.value, input)) {
+          input.setCustomValidity("");
+        } else {
+          input.setCustomValidity("1〜28 または 99 を入力してください。");
+        }
+      });
+      // 初期状態にも反映
+      if (!isAllowedValue(input.value, input)) {
+        input.dispatchEvent(new Event("input"));
+      }
+    };
+    fieldNames
+      .map((name) => document.querySelector(`[name="${name}"]`))
+      .forEach(applyValidation);
+  })();
   </script>
 {% endblock %}
-

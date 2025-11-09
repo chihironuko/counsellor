@@ -2,6 +2,7 @@
   const sidebar = document.getElementById("sidebar");
   const toggleBtn = document.getElementById("toggleSidebar");
   const groups = Array.from(document.querySelectorAll("#sidebar .menu-group"));
+  const bodyEl = document.body;
 
   const closeAllGroups = () => {
     groups.forEach((group) => {
@@ -13,21 +14,35 @@
     });
   };
 
+  const setSidebarOpen = (shouldOpen) => {
+    if (!sidebar) {
+      return;
+    }
+
+    if (shouldOpen) {
+      sidebar.classList.add("open");
+      bodyEl.classList.add("sidebar-expanded");
+      return;
+    }
+
+    sidebar.classList.remove("open");
+    bodyEl.classList.remove("sidebar-expanded");
+    closeAllGroups();
+  };
+
+  if (sidebar && sidebar.classList.contains("open")) {
+    bodyEl.classList.add("sidebar-expanded");
+  }
+
   if (toggleBtn && sidebar) {
     toggleBtn.addEventListener("click", () => {
-      const isOpen = sidebar.classList.toggle("open");
-      if (!isOpen) {
-        closeAllGroups();
-      }
+      setSidebarOpen(!sidebar.classList.contains("open"));
     });
   }
 
   if (sidebar) {
-    sidebar.addEventListener("mouseenter", () => sidebar.classList.add("open"));
-    sidebar.addEventListener("mouseleave", () => {
-      sidebar.classList.remove("open");
-      closeAllGroups();
-    });
+    sidebar.addEventListener("mouseenter", () => setSidebarOpen(true));
+    sidebar.addEventListener("mouseleave", () => setSidebarOpen(false));
   }
 
   groups.forEach((group) => {

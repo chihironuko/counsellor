@@ -1,3 +1,12 @@
+.page {
+    width: min(1680px, 100%);
+    margin: 0 auto;
+    padding: 32px clamp(18px, 5vw, 40px) 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
 .week-header {
     display: flex;
     align-items: center;
@@ -32,8 +41,15 @@
 
 .week-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 18px;
+    grid-auto-rows: 1fr;
+}
+
+@media (min-width: 1500px) {
+    .week-grid {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
 }
 
 .week-card {

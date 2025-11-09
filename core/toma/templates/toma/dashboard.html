@@ -60,6 +60,18 @@
                         支出 &yen;{{ monthly_expense_total }} / サブスク &yen;{{ subscription_monthly_total }}
                     </span>
                 </div>
+                <div class="header__metric header__metric--focus">
+                    <span class="header__metric-label">必要な労働時間</span>
+                    {% if required_work_hours is not None and lowest_hourly_wage %}
+                        <span class="header__metric-value">{{ required_work_hours|floatformat:1 }} 時間</span>
+                        <span class="header__metric-note">
+                            不足額 &yen;{{ remaining_amount_to_cover }} / 最低時給 &yen;{{ lowest_hourly_wage }}
+                        </span>
+                    {% else %}
+                        <span class="header__metric-value">算出不可</span>
+                        <span class="header__metric-note">有効な時給設定がありません</span>
+                    {% endif %}
+                </div>
                 <div class="header__metric">
                     <span class="header__metric-label">確定報酬</span>
                     <span class="header__metric-value header__metric-value--currency">&yen;{{ earned_work_amount }}</span>

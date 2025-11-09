@@ -140,26 +140,7 @@
     justify-content: flex-start;
 }
 
-.layout-with-sidebar .page--with-sidebar {
-    margin-left: auto;
-    margin-right: auto;
-    transition: margin-left 0.3s;
-}
-
-.sidebar.open ~ .page--with-sidebar {
-    margin-left: auto;
-}
-
-@media (max-width: 1280px) {
-    .layout-with-sidebar .page--with-sidebar {
-        margin-left: 60px;
-        margin-right: 0;
-    }
-
-    .sidebar.open ~ .page--with-sidebar {
-        margin-left: 200px;
-    }
-}
+/* Layout spacing is now handled through body padding in common.css. */
 
 .sidebar-footer {
     margin-top: auto;
@@ -170,13 +151,3 @@
     text-decoration: none;
 }
 
-@media (max-width: 960px) {
-    .layout-with-sidebar .page--with-sidebar {
-        margin-left: 60px;
-        margin-right: 0;
-    }
-
-    .sidebar.open ~ .page--with-sidebar {
-        margin-left: 200px;
-    }
-}

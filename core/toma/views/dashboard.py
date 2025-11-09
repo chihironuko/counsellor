@@ -4,12 +4,13 @@ import calendar
 from datetime import date, datetime, time, timedelta
 
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import Sum
+from django.db.models import Min, Sum
 from django.utils import timezone
 from django.views.generic import TemplateView
 
 from moma.models.subscription import Subscription
 from moma.models.transaction import Transaction
+from tama.models.schedule_category import ScheduleCategory
 from tama.views.calendar import CalendarHelperMixin
 
 
@@ -136,6 +137,21 @@ class DashboardView(CalendarHelperMixin, LoginRequiredMixin, TemplateView):
             "planned_amount": planned_amount,
         }
 
+    def _get_lowest_hourly_wage(self, user):
+        """Return the lowest positive hourly wage among working schedule categories."""
+        return (
+            ScheduleCategory.objects
+            .filter(
+                user_id=user,
+                working_flag=1,
+                deleted_at__isnull=True,
+                wage__isnull=False,
+                wage__gt=0,
+            )
+            .aggregate(min_wage=Min("wage"))
+            .get("min_wage")
+        )
+
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         month_param = self.request.GET.get("month")
@@ -151,6 +167,12 @@ class DashboardView(CalendarHelperMixin, LoginRequiredMixin, TemplateView):
         monthly_expense_total, subscription_monthly_total = self._calculate_monthly_spending(month_first, month_last)
         total_with_subscriptions = monthly_expense_total + subscription_monthly_total
         work_income = self._calculate_work_time_and_income(schedules, month_first, month_last)
+        min_hourly_wage = self._get_lowest_hourly_wage(self.request.user)
+        projected_income = work_income["earned_amount"] + work_income["planned_amount"]
+        remaining_amount = max(0, total_with_subscriptions - projected_income)
+        required_hours = None
+        if min_hourly_wage:
+            required_hours = remaining_amount / min_hourly_wage if remaining_amount > 0 else 0
 
         grid = []
         for week in month_weeks:
@@ -186,5 +208,8 @@ class DashboardView(CalendarHelperMixin, LoginRequiredMixin, TemplateView):
             "planned_work_amount": round(work_income["planned_amount"]),
             "earned_work_hours": work_income["earned_hours"],
             "planned_work_hours": work_income["planned_hours"],
+            "required_work_hours": required_hours,
+            "lowest_hourly_wage": min_hourly_wage,
+            "remaining_amount_to_cover": round(remaining_amount),
         })
         return ctx
