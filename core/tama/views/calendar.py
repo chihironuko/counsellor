@@ -12,15 +12,17 @@ from django.db.models import Q
 from django.urls import reverse
 
 from tama.models.schedule import Schedule
+from tama.views.sidebar import build_sidebar_context
 
 
 class CalendarHelperMixin:
     def _ensure_aware(self, value: datetime | None) -> datetime | None:
         if value is None:
             return None
+        tz = timezone.get_current_timezone()
         if timezone.is_naive(value):
-            return timezone.make_aware(value, timezone.get_current_timezone())
-        return value
+            return timezone.make_aware(value, tz)
+        return timezone.localtime(value, tz)
 
     def _month_bounds(self, first_day: date) -> tuple[date, date]:
         _, last_day = calendar.monthrange(first_day.year, first_day.month)
@@ -238,6 +240,7 @@ class ScheduleCalendarView(CalendarHelperMixin, LoginRequiredMixin, TemplateView
             "prev_month_param": prev_month.strftime("%Y-%m"),
             "next_month_param": next_month.strftime("%Y-%m"),
         })
+        ctx.update(build_sidebar_context("calendar"))
         return ctx
 
 
@@ -308,4 +311,155 @@ class ScheduleDayDetailView(CalendarHelperMixin, LoginRequiredMixin, TemplateVie
                 "day": today.day,
             }),
         })
+        ctx.update(build_sidebar_context("calendar"))
+        return ctx
+
+
+class TamaTopView(CalendarHelperMixin, LoginRequiredMixin, TemplateView):
+    template_name = "tama/top.html"
+    WEEKDAY_LABELS = ScheduleDayDetailView.WEEKDAY_LABELS
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        target_date = timezone.localdate()
+
+        schedules = self._get_schedules_in_range(target_date, target_date)
+        events_map = self._group_schedules_by_day(schedules, target_date, target_date)
+        events = events_map.get(target_date, [])
+
+        all_day_events = [event for event in events if event.get("is_all_day")]
+        timed_events = [event for event in events if not event.get("is_all_day")]
+        timeline_events = timed_events + all_day_events
+        timeline_events.sort(key=lambda item: (item.get("start_minutes", 0), item.get("name")))
+
+        paid_minutes, paid_task_count = self._calculate_paid_minutes(schedules, target_date)
+        paid_hours = paid_minutes / 60 if paid_minutes else 0
+
+        ctx.update({
+            "target_date": target_date,
+            "weekday_label": self.WEEKDAY_LABELS[target_date.weekday()],
+            "all_day_events": all_day_events,
+            "timeline_events": timeline_events,
+            "hours": [{"value": h, "label": f"{h:02d}:00"} for h in range(24)],
+            "paid_minutes": paid_minutes,
+            "paid_hours": paid_hours,
+            "paid_duration_label": self._format_duration_label(paid_minutes),
+            "paid_task_count": paid_task_count,
+            "calendar_url": reverse("tama_calendar"),
+            "day_detail_url": reverse("tama_calendar_day", kwargs={
+                "year": target_date.year,
+                "month": target_date.month,
+                "day": target_date.day,
+            }),
+            "week_url": reverse("tama_week"),
+        })
+        ctx.update(build_sidebar_context("tama_top"))
+        return ctx
+
+    def _calculate_paid_minutes(self, schedules, target_date: date) -> tuple[int, int]:
+        tz = timezone.get_current_timezone()
+        day_start = timezone.make_aware(datetime.combine(target_date, time.min), tz)
+        day_end = day_start + timedelta(days=1)
+        minutes = 0
+        task_count = 0
+
+        for schedule in schedules:
+            category = getattr(schedule, "schedule_category_id", None)
+            if not category:
+                continue
+
+            working_flag = getattr(category, "working_flag", 0)
+            wage = getattr(category, "wage", None)
+            if working_flag != 1 or not wage:
+                continue
+
+            if schedule.all_day:
+                minutes += 1440
+                task_count += 1
+                continue
+
+            start_dt = self._ensure_aware(schedule.start_at)
+            end_dt = self._ensure_aware(schedule.end_at)
+            if start_dt is None and end_dt is None:
+                continue
+            if start_dt is None and end_dt is not None:
+                start_dt = end_dt - timedelta(hours=1)
+            if end_dt is None and start_dt is not None:
+                end_dt = start_dt + timedelta(hours=1)
+            if start_dt is None or end_dt is None:
+                continue
+
+            window_start = max(start_dt, day_start)
+            window_end = min(end_dt, day_end)
+            if window_end <= window_start:
+                continue
+
+            minutes += int((window_end - window_start).total_seconds() // 60)
+            task_count += 1
+
+        return minutes, task_count
+
+    def _format_duration_label(self, minutes: int) -> str:
+        if minutes <= 0:
+            return "0分"
+        hours = minutes // 60
+        mins = minutes % 60
+        parts = []
+        if hours:
+            parts.append(f"{hours}時間")
+        if mins:
+            parts.append(f"{mins}分")
+        return "".join(parts)
+
+
+class TamaWeekView(CalendarHelperMixin, LoginRequiredMixin, TemplateView):
+    template_name = "tama/week.html"
+    WEEKDAY_LABELS = ["月", "火", "水", "木", "金", "土", "日"]
+
+    def _resolve_start_date(self) -> date:
+        today = timezone.localdate()
+        start_param = self.request.GET.get("start")
+        if start_param:
+            try:
+                candidate = datetime.strptime(start_param, "%Y-%m-%d").date()
+            except ValueError:
+                candidate = today
+        else:
+            candidate = today
+        return candidate - timedelta(days=candidate.weekday())
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        week_start = self._resolve_start_date()
+        week_end = week_start + timedelta(days=6)
+
+        schedules = self._get_schedules_in_range(week_start, week_end)
+        events_map = self._group_schedules_by_day(schedules, week_start, week_end)
+
+        week_days = []
+        for offset in range(7):
+            current_day = week_start + timedelta(days=offset)
+            events = events_map.get(current_day, [])
+            all_day_events = [event for event in events if event.get("is_all_day")]
+            timed_events = [event for event in events if not event.get("is_all_day")]
+            timed_events.sort(key=lambda item: (item.get("start_minutes", 0), item.get("name")))
+            week_days.append({
+                "date": current_day,
+                "weekday_label": self.WEEKDAY_LABELS[offset],
+                "all_day_events": all_day_events,
+                "timed_events": timed_events,
+            })
+
+        prev_week = (week_start - timedelta(days=7)).strftime("%Y-%m-%d")
+        next_week = (week_start + timedelta(days=7)).strftime("%Y-%m-%d")
+
+        ctx.update({
+            "week_days": week_days,
+            "week_start": week_start,
+            "week_end": week_end,
+            "prev_week_param": prev_week,
+            "next_week_param": next_week,
+            "today": timezone.localdate(),
+        })
+        ctx.update(build_sidebar_context("tama_top"))
         return ctx

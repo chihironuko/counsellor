@@ -1,0 +1,3 @@
+# formsのインポート
+# 各種画面のformsはadminかmoma直下に保存、それをインポートする
+# from moma.forms.XXX import YYY

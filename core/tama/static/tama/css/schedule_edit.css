@@ -7,6 +7,14 @@
     gap: 24px;
 }
 
+.page-header {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px 24px;
+    box-shadow: 0 18px 42px rgba(2, 6, 23, 0.65);
+}
+
 .page-header__eyebrow {
     font-size: 13px;
     letter-spacing: 0.08em;
@@ -72,7 +80,7 @@
     padding: 10px 12px;
     border-radius: 10px;
     border: 1px solid var(--border-strong);
-    background: #0f172a;
+    background: rgba(15, 23, 42, 0.8);
     color: var(--text);
     font-size: 14px;
 }

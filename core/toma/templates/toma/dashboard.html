@@ -1,0 +1,203 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Total Management | Dashboard</title>
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'css/sidebar-accordion.css' %}">
+    <link rel="stylesheet" href="{% static 'toma/css/dashboard.css' %}">
+</head>
+<body>
+    <div class="sidebar" id="sidebar">
+        <div id="toggleSidebar" class="menu-item menu-item--static" aria-label="メニューを開閉">
+            <i>&#9776;</i>
+            <span>Menu</span>
+        </div>
+
+        <div class="menu-group">
+            <div class="menu-item accordion-toggle" role="button" tabindex="0" aria-expanded="false">
+                <i>SYS</i>
+                <span>システム</span>
+                <b class="caret">&#9656;</b>
+            </div>
+            <div class="submenu">
+                <a class="submenu-item{% if request.path == '/toma/top/' %} submenu-item--active{% endif %}" href="/toma/top/">
+                    総合管理
+                </a>
+                <a class="submenu-item{% if request.resolver_match.url_name == 'tama_top' %} submenu-item--active{% endif %}" href="{% url 'tama_top' %}">
+                    予定管理
+                </a>
+                <a class="submenu-item" href="/moma/top/">
+                    金銭管理
+                </a>
+            </div>
+        </div>
+
+        <div class="sidebar-footer">
+            <a class="menu-item logout-button menu-item--static" href="{% url 'logout' %}">
+                <i>↩︎</i>
+                <span>ログアウト</span>
+            </a>
+        </div>
+    </div>
+
+<div class="content">
+        <header class="header">
+            <div class="header__intro">
+                <h1 class="header__title">Total Management</h1>
+                <p class="header__subtitle">スケジュールと収支を一目で把握できます。</p>
+            </div>
+            <div class="header__metrics">
+                <div class="header__metric">
+                    <span class="header__metric-label">月間イベント数</span>
+                    <span class="header__metric-value">{{ month_events_count }}</span>
+                </div>
+                <div class="header__metric header__metric--money">
+                    <span class="header__metric-label">今月の支出合計</span>
+                    <span class="header__metric-value header__metric-value--currency">&yen;{{ monthly_total_with_subscriptions }}</span>
+                    <span class="header__metric-note">
+                        支出 &yen;{{ monthly_expense_total }} / サブスク &yen;{{ subscription_monthly_total }}
+                    </span>
+                </div>
+                <div class="header__metric">
+                    <span class="header__metric-label">確定報酬</span>
+                    <span class="header__metric-value header__metric-value--currency">&yen;{{ earned_work_amount }}</span>
+                    <span class="header__metric-note">{{ earned_work_hours|floatformat:1 }} 時間</span>
+                </div>
+                <div class="header__metric">
+                    <span class="header__metric-label">予定報酬</span>
+                    <span class="header__metric-value header__metric-value--currency">&yen;{{ planned_work_amount }}</span>
+                    <span class="header__metric-note">{{ planned_work_hours|floatformat:1 }} 時間</span>
+                </div>
+                <div class="header__metric header__metric--focus">
+                    <span class="header__metric-label">必要な労働時間</span>
+                    {% if required_work_hours is not None and lowest_hourly_wage %}
+                        <span class="header__metric-value">{{ required_work_hours|floatformat:1 }} 時間</span>
+                        <span class="header__metric-note">
+                            不足額 &yen;{{ remaining_amount_to_cover }} / 最低時給 &yen;{{ lowest_hourly_wage }}
+                        </span>
+                    {% else %}
+                        <span class="header__metric-value">算出不可</span>
+                        <span class="header__metric-note">有効な時給設定がありません</span>
+                    {% endif %}
+                </div>
+            </div>
+        </header>
+
+        <main class="main">
+            <section class="panel panel--calendar">
+                <div class="panel__header">
+                    <div>
+                        <h2 class="panel__title">カレンダー概要</h2>
+                        <p class="panel__subtitle">{{ month_label }} の予定サマリー</p>
+                    </div>
+                    <div class="calendar-nav">
+                        <a class="nav-btn nav-btn--ghost" href="?month={{ prev_month_param }}">前月</a>
+                        <div class="month-pill">{{ month_label }}</div>
+                        <a class="nav-btn nav-btn--ghost" href="?month={{ next_month_param }}">翌月</a>
+                        <a class="nav-btn nav-btn--primary" href="?">今月</a>
+                        <a class="nav-btn nav-btn--link" href="{% url 'tama_calendar' %}?month={{ month_param }}">カレンダーへ</a>
+                    </div>
+                </div>
+
+                <div class="calendar-grid">
+                    <table>
+                        <thead>
+                            <tr>
+                                {% for label in weekday_labels %}
+                                    <th>{{ label }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for week in weeks %}
+                                <tr>
+                                    {% for day in week %}
+                                        <td>
+                                            <div class="calendar-day
+                                                {% if not day.is_current_month %} calendar-day--muted{% endif %}
+                                                {% if day.is_today %} calendar-day--today{% endif %}">
+                                                <div class="calendar-day__label">
+                                                    <a class="day-link" href="{% url 'tama_calendar_day' year=day.date.year month=day.date.month day=day.date.day %}">
+                                                        <span class="day-number">{{ day.date.day }}</span>
+                                                        {% if day.is_today %}<span class="today-pill">今日</span>{% endif %}
+                                                    </a>
+                                                </div>
+                                                {% with day.events|length as events_count %}
+                                                <div class="calendar-day__events{% if events_count > 2 %} calendar-day__events--clipped{% endif %}">
+                                                    {% if events_count == 0 %}
+                                                        <div class="calendar-empty">予定はありません</div>
+                                                    {% else %}
+                                                        {% for event in day.events %}
+                                                            {% if forloop.counter <= 2 %}
+                                                                <div class="calendar-event" style="--event-color: {{ event.color|default:'#38bdf8' }};">
+                                                                    {% if event.time %}
+                                                                        <span class="calendar-event__time">{{ event.time }}</span>
+                                                                    {% endif %}
+                                                                    <div class="calendar-event__title">
+                                                                        <span class="calendar-event__name">{{ event.name }}</span>
+                                                                        {% if event.category %}
+                                                                            <span class="calendar-event__category">{{ event.category }}</span>
+                                                                        {% endif %}
+                                                                    </div>
+                                                                </div>
+                                                            {% elif forloop.counter == 3 %}
+                                                                <a class="calendar-event calendar-event--more" href="{% url 'tama_calendar_day' year=day.date.year month=day.date.month day=day.date.day %}">
+                                                                    +{{ events_count|add:"-2" }} 件の予定
+                                                                </a>
+                                                            {% endif %}
+                                                        {% endfor %}
+                                                    {% endif %}
+                                                </div>
+                                                {% endwith %}
+                                            </div>
+                                        </td>
+                                    {% endfor %}
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+                                    <section class="panel panel--today">
+                <div class="panel__header">
+                    <div>
+                        <h2 class="panel__title">本日の予定</h2>
+                        <p class="panel__subtitle">{{ today_date|date:"n月j日" }}</p>
+                    </div>
+                    <a class="nav-btn nav-btn--ghost" href="{% url 'tama_calendar_day' year=today_date.year month=today_date.month day=today_date.day %}">日別カレンダーへ</a>
+                </div>
+                <div class="today-events">
+                    {% if today_events %}
+                        {% for event in today_events %}
+                            <article class="today-event" style="--event-color: {{ event.color|default:'#38bdf8' }};">
+                                <header class="today-event__header">
+                                    <span class="today-event__time">{{ event.time|default:"未定" }}</span>
+                                    {% if event.category %}
+                                        <span class="today-event__category">{{ event.category }}</span>
+                                    {% endif %}
+                                </header>
+                                <div class="today-event__title">{{ event.name }}</div>
+                                {% if event.detail %}
+                                    <p class="today-event__detail">{{ event.detail }}</p>
+                                {% endif %}
+                            </article>
+                        {% endfor %}
+                    {% else %}
+                        <div class="today-empty">本日の予定は登録されていません。</div>
+                    {% endif %}
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="{% static 'js/sidebar.js' %}"></script>
+</body>
+</html>
+
+
+
+
+

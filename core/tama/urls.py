@@ -17,11 +17,18 @@ urlpatterns = [
                                 # path('completeestimate/', views.CompleteEstimateView.as_view(), name='complete_estimate'),
                                 # テスト用
                                 path("test/", views.testView.as_view(), name="test"),
+                                path("top/", views.TamaTopView.as_view(), name="tama_top"),
+                                path("week/", views.TamaWeekView.as_view(), name="tama_week"),
                                 path("calendar/", views.ScheduleCalendarView.as_view(), name="tama_calendar"),
                                 path(
                                         "calendar/<int:year>/<int:month>/<int:day>/",
                                         views.ScheduleDayDetailView.as_view(),
                                         name="tama_calendar_day",
+                                ),
+                                path(
+                                        "categories/",
+                                        views.ScheduleCategoryManageView.as_view(),
+                                        name="tama_category_create",
                                 ),
                                 path(
                                         "schedule/new/",
