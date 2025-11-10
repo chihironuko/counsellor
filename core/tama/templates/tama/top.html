@@ -1,103 +1,96 @@
+{% extends "tama/base.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TAMA | 本日のタイムライン</title>
-    <link rel="stylesheet" href="{% static 'tama/css/common.css' %}">
-    <link rel="stylesheet" href="{% static 'tama/css/sidebar.css' %}">
+
+{% block title %}TAMA | 本日のタイムライン{% endblock %}
+
+{% block extrastyle %}
     <link rel="stylesheet" href="{% static 'tama/css/calendar_day.css' %}">
     <link rel="stylesheet" href="{% static 'tama/css/top.css' %}">
-</head>
-<body class="layout-with-sidebar" data-date="{{ target_date|date:'Y-m-d' }}">
-    {% include "tama/components/sidebar.html" with sidebar_items=sidebar_items sidebar_title=sidebar_title sidebar_subtitle=sidebar_subtitle %}
-    <div class="page page--with-sidebar">
-        {% include "tama/components/header.html" with header_title=sidebar_title header_subtitle=sidebar_subtitle %}
+{% endblock %}
 
-        <section class="top-header">
-            <div>
-                <h1 class="top-header__title">本日のタイムライン</h1>
-                <p class="top-header__date">{{ target_date|date:"Y年n月j日" }}（{{ weekday_label }}）</p>
-            </div>
-            <div class="top-header__actions">
-                <a class="btn" href="{{ day_detail_url }}">1日詳細へ</a>
-                <a class="btn" href="{{ week_url }}">週間タイムライン</a>
-                <a class="btn" href="{{ calendar_url }}">カレンダーへ</a>
+{% block body_attrs %}data-date="{{ target_date|date:'Y-m-d' }}"{% endblock %}
+
+{% block content %}
+    <section class="top-header">
+        <div>
+            <h1 class="top-header__title">本日のタイムライン</h1>
+            <p class="top-header__date">{{ target_date|date:"Y年n月j日" }}（{{ weekday_label }}）</p>
+        </div>
+        <div class="top-header__actions">
+            <a class="btn" href="{{ day_detail_url }}">1日詳細へ</a>
+            <a class="btn" href="{{ week_url }}">週間タイムライン</a>
+            <a class="btn" href="{{ calendar_url }}">カレンダーへ</a>
+        </div>
+    </section>
+
+    {% if all_day_events %}
+        <section class="all-day">
+            <div class="all-day__title">終日タスク</div>
+            <div class="all-day__list">
+                {% for event in all_day_events %}
+                    <div class="all-day__event {% if event.color %}all-day__event--custom{% endif %}"
+                         style="{% if event.color %}background: {{ event.color }}1f; border-left-color: {{ event.color }}; color: {{ event.color }};{% endif %}">
+                        <span class="all-day__event-name">{{ event.name }}</span>
+                        {% if event.category %}
+                            <span style="font-size:12px; color: inherit; opacity: 0.75;">{{ event.category }}</span>
+                        {% endif %}
+                    </div>
+                {% endfor %}
             </div>
         </section>
+    {% endif %}
 
-        {% if all_day_events %}
-            <section class="all-day">
-                <div class="all-day__title">終日タスク</div>
-                <div class="all-day__list">
-                    {% for event in all_day_events %}
-                        <div class="all-day__event {% if event.color %}all-day__event--custom{% endif %}"
-                             style="{% if event.color %}background: {{ event.color }}1f; border-left-color: {{ event.color }}; color: {{ event.color }};{% endif %}">
-                            <span class="all-day__event-name">{{ event.name }}</span>
-                            {% if event.category %}
-                                <span style="font-size:12px; color: inherit; opacity: 0.75;">{{ event.category }}</span>
-                            {% endif %}
-                        </div>
-                    {% endfor %}
-                </div>
-            </section>
-        {% endif %}
-
-        <section class="top-layout">
-            <aside class="top-summary-card">
-                <div class="top-summary-card__label">PAID HOURS</div>
-                <p class="top-summary-card__value">{{ paid_duration_label }}</p>
-                <p class="top-summary-card__hours">{{ paid_hours|floatformat:1 }}時間</p>
-                <p class="top-summary-card__count">対象タスク {{ paid_task_count }}件</p>
-                <p class="top-summary-card__note">
-                    時給が設定されているタスクの合計時間です。
-                    カレンダー上で報酬が発生する時間を把握できます。
-                </p>
-            </aside>
-            <div class="top-timeline">
-                <section class="timeline-wrapper">
-                    <div class="timeline">
-                        <div class="timeline-labels">
-                            {% for slot in hours %}
-                                <div class="timeline-label">{{ slot.label }}</div>
-                            {% endfor %}
-                        </div>
-                        <div class="timeline-grid">
-                            <div class="timeline-hours-placeholder"></div>
-                            <div class="timeline-events">
-                                {% if timeline_events %}
-                                    {% for event in timeline_events %}
-                                        <div class="timeline-event {% if event.color %}timeline-event--custom{% endif %}"
-                                             style="top: calc({{ event.start_minutes }} * var(--minute-height));
-                                                    height: calc({{ event.duration_minutes }} * var(--minute-height));
-                                                    {% if event.color %}border-left-color: {{ event.color }}; background: {{ event.color }}26;{% endif %}">
-                                            <div class="timeline-event__header">
-                                                <span class="timeline-event__time">{{ event.time }}</span>
-                                                <span class="timeline-event__name">{{ event.name }}</span>
-                                                {% if event.category %}
-                                                    <span class="timeline-event__badge" style="{% if event.color %}background: {{ event.color }}18; color: {{ event.color }};{% endif %}">{{ event.category }}</span>
-                                                {% endif %}
-                                            </div>
-                                            {% if event.detail %}
-                                                <div class="timeline-event__meta">{{ event.detail }}</div>
+    <section class="top-layout">
+        <aside class="top-summary-card">
+            <div class="top-summary-card__label">PAID HOURS</div>
+            <p class="top-summary-card__value">{{ paid_duration_label }}</p>
+            <p class="top-summary-card__hours">{{ paid_hours|floatformat:1 }}時間</p>
+            <p class="top-summary-card__count">対象タスク {{ paid_task_count }}件</p>
+            <p class="top-summary-card__note">
+                時給が設定されているタスクの合計時間です。
+                カレンダー上で報酬が発生する時間を把握できます。
+            </p>
+        </aside>
+        <div class="top-timeline">
+            <section class="timeline-wrapper">
+                <div class="timeline">
+                    <div class="timeline-labels">
+                        {% for slot in hours %}
+                            <div class="timeline-label">{{ slot.label }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="timeline-grid">
+                        <div class="timeline-hours-placeholder"></div>
+                        <div class="timeline-events">
+                            {% if timeline_events %}
+                                {% for event in timeline_events %}
+                                    <div class="timeline-event {% if event.color %}timeline-event--custom{% endif %}"
+                                         style="top: calc({{ event.start_minutes }} * var(--minute-height));
+                                                height: calc({{ event.duration_minutes }} * var(--minute-height));
+                                                {% if event.color %}border-left-color: {{ event.color }}; background: {{ event.color }}26;{% endif %}">
+                                        <div class="timeline-event__header">
+                                            <span class="timeline-event__time">{{ event.time }}</span>
+                                            <span class="timeline-event__name">{{ event.name }}</span>
+                                            {% if event.category %}
+                                                <span class="timeline-event__badge" style="{% if event.color %}background: {{ event.color }}18; color: {{ event.color }};{% endif %}">{{ event.category }}</span>
                                             {% endif %}
                                         </div>
-                                    {% endfor %}
-                                {% else %}
-                                    <div class="timeline-empty">本日のタイムラインに登録されたタスクはありません。</div>
-                                {% endif %}
-                            </div>
+                                        {% if event.detail %}
+                                            <div class="timeline-event__meta">{{ event.detail }}</div>
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="timeline-empty">本日のタイムラインに登録されたタスクはありません。</div>
+                            {% endif %}
                         </div>
                     </div>
-                </section>
-            </div>
-        </section>
+                </div>
+            </section>
+        </div>
+    </section>
 
-        {% if not all_day_events and not timeline_events %}
-            <div class="empty">本日の予定は登録されていません。</div>
-        {% endif %}
-    </div>
-    <script src="{% static 'tama/js/sidebar.js' %}"></script>
-</body>
-</html>
+    {% if not all_day_events and not timeline_events %}
+        <div class="empty">本日の予定は登録されていません。</div>
+    {% endif %}
+{% endblock %}

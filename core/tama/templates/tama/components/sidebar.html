@@ -24,22 +24,34 @@
         </div>
     </div>
 
-    {% for item in sidebar_items %}
-        <a class="menu-item {% if item.active %}menu-item--active{% endif %}"
-           href="{{ item.url }}">
-            {% if item.icon %}
-                <i>{{ item.icon }}</i>
-            {% endif %}
-            <span>{{ item.label }}</span>
-        </a>
-    {% empty %}
+    {% if sidebar_sections %}
+        {% for section in sidebar_sections %}
+            <div class="menu-group">
+                <div class="menu-item accordion-toggle" role="button" tabindex="0" aria-expanded="false">
+                    <i>{{ section.icon|default:"CAL" }}</i>
+                    <span>{{ section.label }}</span>
+                    <b class="caret">&#9656;</b>
+                </div>
+                <div class="submenu">
+                    {% for item in section.items %}
+                        <a class="submenu-item{% if item.active %} submenu-item--active{% endif %}" href="{{ item.url }}">
+                            {{ item.label }}
+                        </a>
+                    {% empty %}
+                        <div class="submenu-item">項目が設定されていません</div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
         <div class="menu-item"><span>メニューが設定されていません</span></div>
-    {% endfor %}
+    {% endif %}
 
     <div class="sidebar-footer">
         <a class="menu-item logout-button menu-item--static" href="{% url 'logout' %}">
-            <i>⇦</i>
+            <i>↩︎</i>
             <span>ログアウト</span>
         </a>
     </div>
 </div>
+<script src="{% static 'js/sidebar.js' %}"></script>

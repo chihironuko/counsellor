@@ -48,9 +48,12 @@
     <div class="sidebar-footer">
         <form action="{% url 'logout' %}" method="post" class="logout-form">
             {% csrf_token %}
-            <button type="submit" class="menu-item logout-button menu-item--static"><i>⏻</i><span>Logout</span></button>
+            <button type="submit" class="menu-item logout-button menu-item--static">
+                <i>↩︎</i>
+                <span>ログアウト</span>
+            </button>
         </form>
     </div>
 </div>
 
-<script src="{% static 'moma/js/sidebar.js' %}"></script>
+<script src="{% static 'js/sidebar.js' %}"></script>

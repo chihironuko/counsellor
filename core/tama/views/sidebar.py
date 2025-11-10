@@ -4,32 +4,39 @@ from django.urls import reverse
 
 
 def build_sidebar_context(active_key: str = "calendar") -> dict:
-    items = [
-        {
-            "key": "tama_top",
-            "label": "本日のタイムライン",
-            "url": reverse("tama_top"),
-            "icon": "??",
-        },
-        {
-            "key": "calendar",
-            "label": "カレンダー",
-            "url": reverse("tama_calendar"),
-            "icon": "??",
-        },
-        {
-            "key": "toma",
-            "label": "Total Management",
-            "url": "/toma/top/",
-            "icon": "??",
-        },
-    ]
+    calendar_section = {
+        "key": "calendar_section",
+        "label": "カレンダー",
+        "icon": "CAL",
+        "items": [
+            {
+                "key": "calendar",
+                "label": "月カレンダー",
+                "url": reverse("tama_calendar"),
+            },
+            {
+                "key": "week",
+                "label": "週間タイムライン",
+                "url": reverse("tama_week"),
+            },
+            {
+                "key": "tama_top",
+                "label": "当日タイムライン",
+                "url": reverse("tama_top"),
+            },
+            {
+                "key": "categories",
+                "label": "カテゴリ管理",
+                "url": reverse("tama_category_create"),
+            },
+        ],
+    }
 
-    for item in items:
+    for item in calendar_section["items"]:
         item["active"] = item["key"] == active_key
 
     return {
-        "sidebar_items": items,
+        "sidebar_sections": [calendar_section],
         "sidebar_title": "TAMA",
         "sidebar_subtitle": "tasks",
     }

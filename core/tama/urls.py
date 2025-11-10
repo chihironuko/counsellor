@@ -26,6 +26,11 @@ urlpatterns = [
                                         name="tama_calendar_day",
                                 ),
                                 path(
+                                        "categories/",
+                                        views.ScheduleCategoryManageView.as_view(),
+                                        name="tama_category_create",
+                                ),
+                                path(
                                         "schedule/new/",
                                         views.ScheduleCreateView.as_view(),
                                         name="tama_schedule_create",

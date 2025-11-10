@@ -54,5 +54,5 @@ class ScheduleCategory(models.Model):
         verbose_name = verbose_name_plural = '予定分類'
 
     def clean(self):
-        if working_flag == 1 and wage is None:
+        if self.working_flag == 1 and (self.wage is None or self.wage <= 0):
             raise ValidationError("業務の場合は給与を時給換算して入力してください")

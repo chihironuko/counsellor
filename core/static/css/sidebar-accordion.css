@@ -1,40 +1,78 @@
-/* アコーディオン用スタイル */
-.menu-group {
+﻿.menu-group {
     display: flex;
     flex-direction: column;
 }
+
 .accordion-toggle {
     position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    cursor: pointer;
+    padding: 15px 12px;
 }
+
+.accordion-toggle i {
+    width: 30px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.accordion-toggle span {
+    opacity: 0;
+    display: none;
+    white-space: nowrap;
+    transition: opacity 0.2s ease;
+}
+
+.sidebar.open .accordion-toggle span {
+    display: inline;
+    opacity: 1;
+}
+
 .accordion-toggle .caret {
     margin-left: auto;
     font-weight: normal;
     transition: transform 0.2s ease;
 }
+
 .menu-group.open .accordion-toggle .caret {
     transform: rotate(90deg);
 }
+
 .submenu {
     display: none;
     flex-direction: column;
     background-color: #22313f;
+    border-radius: 8px;
+    overflow: hidden;
 }
+
 .menu-group.open .submenu {
     display: flex;
 }
+
 .submenu-item {
+    display: block;
     padding: 10px 10px 10px 40px;
     font-size: 14px;
     color: #ffffff;
+    text-decoration: none;
     cursor: pointer;
 }
-.submenu a.submenu-item { display: block; color: #ffffff; text-decoration: none; }
+
 .submenu-item:hover {
     background-color: #2b3f52;
 }
 
-/* サイドバーが閉じている時はサブメニューを強制的に非表示 */
+.submenu-item--active {
+    color: #fbbf24;
+    font-weight: 600;
+}
+
 .sidebar:not(.open) .submenu,
+.sidebar:not(.open) .accordion-toggle span,
 .sidebar:not(.open) .accordion-toggle .caret {
     display: none !important;
 }

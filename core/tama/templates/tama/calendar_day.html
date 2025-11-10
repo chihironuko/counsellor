@@ -1,18 +1,15 @@
+{% extends "tama/base.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>1日のスケジュール | {{ target_date|date:"Y年n月j日" }}</title>
-    <link rel="stylesheet" href="{% static 'tama/css/common.css' %}">
-    <link rel="stylesheet" href="{% static 'tama/css/sidebar.css' %}">
+
+{% block title %}1日のスケジュール | {{ target_date|date:"Y年n月j日" }}{% endblock %}
+
+{% block extrastyle %}
     <link rel="stylesheet" href="{% static 'tama/css/calendar_day.css' %}">
-</head>
-<body class="layout-with-sidebar" data-date="{{ target_date|date:'Y-m-d' }}">
-    {% include "tama/components/sidebar.html" with sidebar_items=sidebar_items sidebar_title=sidebar_title sidebar_subtitle=sidebar_subtitle %}
-    <div class="page page--with-sidebar">
-        {% include "tama/components/header.html" with header_title=sidebar_title header_subtitle=sidebar_subtitle %}
+{% endblock %}
+
+{% block body_attrs %}class="calendar-day-page" data-date="{{ target_date|date:'Y-m-d' }}"{% endblock %}
+
+{% block content %}
         <header class="header">
             <h1 class="header__title">{{ target_date|date:"Y年n月j日" }}（{{ weekday_label }}）</h1>
             <div class="header__meta">
@@ -122,8 +119,10 @@
         {% if not all_day_events and not timeline_events %}
             <div class="empty">この日には予定がありません。</div>
         {% endif %}
-    </div>
-                <script>
+{% endblock %}
+
+{% block extrascript %}
+    <script>
         (function(){
             const timelineEventsContainer = document.querySelector('.timeline-events');
             const timelineGrid = document.querySelector('.timeline-grid');
@@ -606,9 +605,4 @@
             Array.from(document.querySelectorAll('.timeline-event')).forEach(attachDrag);
         })();
     </script>
-
-
-
-    <script src="{% static 'tama/js/sidebar.js' %}"></script>
-</body>
-</html>
+{% endblock %}

@@ -243,7 +243,7 @@ body.timeline-dragging * {
 }
 
 .event-popover {
-    position: fixed;
+    position: absolute;
     min-width: 260px;
     max-width: 320px;
     background: #111827;
@@ -253,7 +253,7 @@ body.timeline-dragging * {
     box-shadow: 0 20px 40px rgba(15, 23, 42, 0.35);
     border: 1px solid rgba(148, 163, 184, 0.25);
     display: none;
-    z-index: 200;
+    z-index: 50;
 }
 
 .event-popover.is-visible {
@@ -325,86 +325,6 @@ body.timeline-dragging * {
     display: flex;
     gap: 8px;
     align-items: center;
-}
-
-.event-popover__actions {
-    display: flex;
-    gap: 10px;
-    margin-top: 14px;
-}
-
-.event-popover__action {
-    flex: 1 1 0;
-    text-align: center;
-    border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    padding: 8px 0;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.2s ease, color 0.2s ease, border 0.2s ease;
-    text-decoration: none;
-}
-
-.event-popover__action--primary {
-    background: var(--accent);
-    color: #0b1120;
-    border-color: transparent;
-}
-
-.event-popover__action--primary:hover {
-    background: var(--accent-strong);
-}
-
-.event-popover__action--danger {
-    background: transparent;
-    color: #fca5a5;
-    border-color: rgba(248, 113, 113, 0.4);
-}
-
-.event-popover__action--danger:hover:not(:disabled) {
-    background: rgba(248, 113, 113, 0.12);
-}
-
-.event-popover__action:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-
-.create-popover {
-    position: fixed;
-    min-width: 240px;
-    max-width: 320px;
-    background: #1e293b;
-    color: #f1f5f9;
-    border-radius: 16px;
-    padding: 18px 20px 20px;
-    box-shadow: 0 20px 40px rgba(2, 6, 23, 0.45);
-    border: 1px solid rgba(148, 163, 184, 0.3);
-    display: none;
-    z-index: 190;
-}
-
-.create-popover.is-visible {
-    display: block;
-}
-
-.create-popover__title {
-    font-size: 15px;
-    font-weight: 600;
-    margin-bottom: 6px;
-}
-
-.create-popover__time {
-    font-size: 14px;
-    color: #bfdbfe;
-    margin-bottom: 6px;
-}
-
-.create-popover__helper {
-    font-size: 12px;
-    color: #94a3b8;
-    margin-bottom: 14px;
 }
 
 .empty {

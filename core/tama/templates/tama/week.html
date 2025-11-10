@@ -1,71 +1,62 @@
+{% extends "tama/base.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TAMA | 週間タスク</title>
-    <link rel="stylesheet" href="{% static 'tama/css/common.css' %}">
-    <link rel="stylesheet" href="{% static 'tama/css/sidebar.css' %}">
+
+{% block title %}TAMA | 週間タスク{% endblock %}
+
+{% block extrastyle %}
     <link rel="stylesheet" href="{% static 'tama/css/week.css' %}">
-</head>
-<body class="layout-with-sidebar">
-    {% include "tama/components/sidebar.html" with sidebar_items=sidebar_items sidebar_title=sidebar_title sidebar_subtitle=sidebar_subtitle %}
-    <div class="page page--with-sidebar">
-        {% include "tama/components/header.html" with header_title=sidebar_title header_subtitle=sidebar_subtitle %}
+{% endblock %}
 
-        <section class="week-header">
-            <div>
-                <p class="week-header__eyebrow">WEEKLY OVERVIEW</p>
-                <h1 class="week-header__title">{{ week_start|date:"Y年n月j日" }} 〜 {{ week_end|date:"n月j日" }}</h1>
-            </div>
-            <div class="week-header__actions">
-                <a class="btn" href="?start={{ prev_week_param }}">前週</a>
-                <a class="btn btn--ghost" href="{% url 'tama_week' %}">今週</a>
-                <a class="btn" href="?start={{ next_week_param }}">翌週</a>
-                <a class="btn" href="{% url 'tama_top' %}">本日へ戻る</a>
-            </div>
-        </section>
-
-        <div class="week-grid">
-            {% for day in week_days %}
-                <article class="week-card {% if day.date == today %}week-card--today{% endif %}">
-                    <header class="week-card__header">
-                        <div>
-                            <p class="week-card__weekday">{{ day.weekday_label }}</p>
-                            <p class="week-card__date">{{ day.date|date:"n月j日" }}</p>
-                        </div>
-                        <a class="week-card__link" href="{% url 'tama_calendar_day' year=day.date.year month=day.date.month day=day.date.day %}">詳細</a>
-                    </header>
-                    {% if day.all_day_events %}
-                        <div class="week-card__all-day">
-                            {% for event in day.all_day_events %}
-                                <div class="week-badge" style="{% if event.color %}border-color: {{ event.color }}; color: {{ event.color }};{% endif %}">
-                                    {{ event.name }}
-                                </div>
-                            {% endfor %}
-                        </div>
-                    {% endif %}
-                    <div class="week-card__events">
-                        {% if day.timed_events %}
-                            {% for event in day.timed_events %}
-                                <div class="week-event" style="{% if event.color %}border-left-color: {{ event.color }};{% endif %}">
-                                    <div class="week-event__time">{{ event.time }}</div>
-                                    <div class="week-event__body">
-                                        <p class="week-event__title">{{ event.name }}</p>
-                                        {% if event.category %}<p class="week-event__category">{{ event.category }}</p>{% endif %}
-                                        {% if event.detail %}<p class="week-event__detail">{{ event.detail }}</p>{% endif %}
-                                    </div>
-                                </div>
-                            {% endfor %}
-                        {% else %}
-                            <p class="week-card__empty">予定はありません。</p>
-                        {% endif %}
-                    </div>
-                </article>
-            {% endfor %}
+{% block content %}
+    <section class="week-header">
+        <div>
+            <p class="week-header__eyebrow">WEEKLY OVERVIEW</p>
+            <h1 class="week-header__title">{{ week_start|date:"Y年n月j日" }} 〜 {{ week_end|date:"n月j日" }}</h1>
         </div>
+        <div class="week-header__actions">
+            <a class="btn" href="?start={{ prev_week_param }}">前週</a>
+            <a class="btn btn--ghost" href="{% url 'tama_week' %}">今週</a>
+            <a class="btn" href="?start={{ next_week_param }}">翌週</a>
+            <a class="btn" href="{% url 'tama_top' %}">本日へ戻る</a>
+        </div>
+    </section>
+
+    <div class="week-grid">
+        {% for day in week_days %}
+            <article class="week-card {% if day.date == today %}week-card--today{% endif %}">
+                <header class="week-card__header">
+                    <div>
+                        <p class="week-card__weekday">{{ day.weekday_label }}</p>
+                        <p class="week-card__date">{{ day.date|date:"n月j日" }}</p>
+                    </div>
+                    <a class="week-card__link" href="{% url 'tama_calendar_day' year=day.date.year month=day.date.month day=day.date.day %}">詳細</a>
+                </header>
+                {% if day.all_day_events %}
+                    <div class="week-card__all-day">
+                        {% for event in day.all_day_events %}
+                            <div class="week-badge" style="{% if event.color %}border-color: {{ event.color }}; color: {{ event.color }};{% endif %}">
+                                {{ event.name }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                <div class="week-card__events">
+                    {% if day.timed_events %}
+                        {% for event in day.timed_events %}
+                            <div class="week-event" style="{% if event.color %}border-left-color: {{ event.color }};{% endif %}">
+                                <div class="week-event__time">{{ event.time }}</div>
+                                <div class="week-event__body">
+                                    <p class="week-event__title">{{ event.name }}</p>
+                                    {% if event.category %}<p class="week-event__category">{{ event.category }}</p>{% endif %}
+                                    {% if event.detail %}<p class="week-event__detail">{{ event.detail }}</p>{% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="week-card__empty">予定はありません。</p>
+                    {% endif %}
+                </div>
+            </article>
+        {% endfor %}
     </div>
-    <script src="{% static 'tama/js/sidebar.js' %}"></script>
-</body>
-</html>
+{% endblock %}

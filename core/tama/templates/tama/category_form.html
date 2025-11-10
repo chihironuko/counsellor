@@ -1,0 +1,105 @@
+{% extends "tama/base.html" %}
+{% load static %}
+
+{% block title %}カテゴリ管理{% endblock %}
+
+{% block extrastyle %}
+    <link rel="stylesheet" href="{% static 'tama/css/category.css' %}">
+{% endblock %}
+
+{% block content %}
+    <header class="page-header">
+        <p class="page-header__eyebrow">TASK CATEGORY</p>
+        <h1 class="page-header__title">カテゴリ管理</h1>
+        <p class="page-header__meta">作業分類と時給を登録して、収支計算に反映させましょう。</p>
+    </header>
+
+    {% if messages %}
+        <div class="category-flash">
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="category-layout">
+        <section class="category-card category-card--form">
+            <h2 class="category-card__title">カテゴリを追加</h2>
+            <form method="post" class="category-form">
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                    <div class="form-errors">
+                        {% for error in form.non_field_errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="form-field">
+                    <label class="form-label" for="{{ form.schedule_category_name.id_for_label }}">{{ form.schedule_category_name.label }}</label>
+                    {{ form.schedule_category_name }}
+                    {% for error in form.schedule_category_name.errors %}
+                        <p class="form-error">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+                <div class="form-field">
+                    <label class="form-label" for="{{ form.working_flag.id_for_label }}">{{ form.working_flag.label }}</label>
+                    {{ form.working_flag }}
+                    <p class="form-helper">業務を選ぶと時給の入力が必須です。</p>
+                    {% for error in form.working_flag.errors %}
+                        <p class="form-error">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+                <div class="form-field">
+                    <label class="form-label" for="{{ form.wage.id_for_label }}">{{ form.wage.label }}</label>
+                    {{ form.wage }}
+                    <p class="form-helper">例: 1500 (円)</p>
+                    {% for error in form.wage.errors %}
+                        <p class="form-error">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">追加する</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="category-card">
+            <div class="category-card__header">
+                <h2 class="category-card__title">登録済みカテゴリ</h2>
+                <p class="category-card__meta">{{ categories|length }} 件</p>
+            </div>
+            {% if categories %}
+                <div class="category-table">
+                    <div class="category-table__head">
+                        <span>名称</span>
+                        <span>分類</span>
+                        <span>時給</span>
+                        <span>作成日</span>
+                    </div>
+                    <div class="category-table__body">
+                        {% for category in categories %}
+                            <div class="category-table__row">
+                                <span>{{ category.name }}</span>
+                                <span>{{ category.label }}</span>
+                                <span>
+                                    {% if category.wage %}
+                                        &yen;{{ category.wage|floatformat:0 }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </span>
+                                <span>{{ category.created|date:"Y/m/d" }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% else %}
+                <p class="category-empty">まだカテゴリがありません。</p>
+            {% endif %}
+        </section>
+    </div>
+{% endblock %}
