@@ -15,10 +15,16 @@
 ウォレットのデフォルト(財布)とか、カレンダー分類のデフォルトとか。
 これが無いと新たに使い始めるのが大変
 
+# 動作環境
+python: v3.10.5
+django: v5.2.4
+docker: v28.5.1
+その他ライブラリはrequires参照
+
 ## 動かし方
 最初に.envファイルを.env.sampleと同階層に作成、.env.sampleを参考に修正しておく
-
 ```
+.configure/init_db.sh # postgresのコンテナ作成
 python manage.py makemigrations toma moma tama
 python manage.py migrate
 python manage.py loaddata moma/fixtures/default.json # これは希望により。あったほうがわかりやすいかも
