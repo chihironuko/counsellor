@@ -1,0 +1,82 @@
+{% extends "tama/base.html" %}
+{% load static %}
+
+{% block title %}予定を編集 | {{ form.instance.schedule_name }}{% endblock %}
+
+{% block extrastyle %}
+    <link rel="stylesheet" href="{% static 'tama/css/schedule_edit.css' %}">
+{% endblock %}
+
+{% block content %}
+    <header class="page-header">
+        <p class="page-header__eyebrow">タスク編集</p>
+        <h1 class="page-header__title">{{ form.instance.schedule_name|default:"新規予定" }}</h1>
+        <p class="page-header__meta">対象日: {{ target_date|date:"Y年n月j日" }}</p>
+    </header>
+
+    <form method="post" class="schedule-form">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="form-errors">
+                {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+        <div class="form-grid">
+            <div class="form-field">
+                <label class="form-label" for="{{ form.schedule_name.id_for_label }}">予定名</label>
+                {{ form.schedule_name }}
+                {% for error in form.schedule_name.errors %}
+                    <p class="form-error">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-field">
+                <label class="form-label" for="{{ form.schedule_category_id.id_for_label }}">カテゴリ</label>
+                {{ form.schedule_category_id }}
+                {% for error in form.schedule_category_id.errors %}
+                    <p class="form-error">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-field">
+                <label class="form-label" for="{{ form.start_at.id_for_label }}">開始日時</label>
+                {{ form.start_at }}
+                {% for error in form.start_at.errors %}
+                    <p class="form-error">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-field">
+                <label class="form-label" for="{{ form.end_at.id_for_label }}">終了日時</label>
+                {{ form.end_at }}
+                {% for error in form.end_at.errors %}
+                    <p class="form-error">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-field">
+                <label class="form-label" for="{{ form.all_day.id_for_label }}">終日</label>
+                {{ form.all_day }}
+                <p class="form-helper">終日を設定すると開始/終了は入力できません。</p>
+                {% for error in form.all_day.errors %}
+                    <p class="form-error">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-field form-field--full">
+                <label class="form-label" for="{{ form.schedule_detail.id_for_label }}">詳細</label>
+                {{ form.schedule_detail }}
+                {% for error in form.schedule_detail.errors %}
+                    <p class="form-error">{{ error }}</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary">保存する</button>
+            <a href="{{ cancel_url }}" class="btn-secondary">キャンセル</a>
+        </div>
+    </form>
+{% endblock %}

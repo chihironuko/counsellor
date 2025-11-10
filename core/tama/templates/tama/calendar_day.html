@@ -1,0 +1,608 @@
+{% extends "tama/base.html" %}
+{% load static %}
+
+{% block title %}1日のスケジュール | {{ target_date|date:"Y年n月j日" }}{% endblock %}
+
+{% block extrastyle %}
+    <link rel="stylesheet" href="{% static 'tama/css/calendar_day.css' %}">
+{% endblock %}
+
+{% block body_attrs %}class="calendar-day-page" data-date="{{ target_date|date:'Y-m-d' }}"{% endblock %}
+
+{% block content %}
+        <header class="header">
+            <h1 class="header__title">{{ target_date|date:"Y年n月j日" }}（{{ weekday_label }}）</h1>
+            <div class="header__meta">
+                {% if timezone_label %}<span>{{ timezone_label }}</span>{% endif %}
+                <span>スケジュール</span>
+            </div>
+        </header>
+
+        <div class="controls">
+            <div class="controls__group">
+                <a class="btn" href="{{ prev_day_url }}">前日</a>
+                <a class="btn" href="{{ next_day_url }}">翌日</a>
+            </div>
+            <div class="controls__group">
+                <a class="btn btn--today {% if is_today %}is-today{% endif %}" href="{{ today_url }}">今日</a>
+                <a class="btn" href="{{ month_url }}">月表示へ</a>
+            </div>
+        </div>
+
+        {% if all_day_events %}
+            <section class="all-day">
+                <div class="all-day__title">終日タスク</div>
+                <div class="all-day__list">
+                    {% for event in all_day_events %}
+                        <div class="all-day__event {% if event.color %}all-day__event--custom{% endif %}" style="{% if event.color %}background: {{ event.color }}1f; border-left-color: {{ event.color }}; color: {{ event.color }};{% endif %}">
+                            <span class="all-day__event-name">{{ event.name }}</span>
+                            {% if event.category %}<span style="font-size:12px; color: inherit; opacity: 0.75;">{{ event.category }}</span>{% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+        {% endif %}
+
+        <section class="timeline-wrapper">
+            <div class="timeline">
+                <div class="timeline-labels">
+                    {% for slot in hours %}
+                        <div class="timeline-label">{{ slot.label }}</div>
+                    {% endfor %}
+                </div>
+                <div class="timeline-grid">
+                    <div class="timeline-hours-placeholder"></div>
+                    <div class="timeline-events">
+                        {% for event in timeline_events %}
+                            <div class="timeline-event {% if event.color %}timeline-event--custom{% endif %}"
+                                 data-id="{{ event.id }}"
+                                 data-name="{{ event.name|escapejs }}"
+                                 data-time="{{ event.time|escapejs }}"
+                                 data-category="{{ event.category|default:''|escapejs }}"
+                                 data-detail="{{ event.detail|default:''|escapejs }}"
+                                 data-color="{{ event.color|default:''|escapejs }}"
+                                 data-spans-before="{{ event.spans_before|yesno:'true,false' }}"
+                                 data-spans-after="{{ event.spans_after|yesno:'true,false' }}"
+                                 data-start-minutes="{{ event.start_minutes }}"
+                                 data-duration="{{ event.duration_minutes }}"
+                                 data-draggable="{{ event.can_drag|yesno:'true,false' }}"
+                                 data-edit-url="{% url 'tama_schedule_edit' event.id %}"
+                                 data-delete-url="{% url 'tama_schedule_delete' event.id %}"
+                                 style="top: calc({{ event.start_minutes }} * var(--minute-height));
+                                        height: calc({{ event.duration_minutes }} * var(--minute-height));
+                                        {% if event.color %}border-left-color: {{ event.color }}; background: {{ event.color }}26;{% endif %}">
+                                <div class="timeline-event__header">
+                                    <span class="timeline-event__time">{{ event.time }}</span>
+                                    <span class="timeline-event__name">{{ event.name }}</span>
+                                    {% if event.category %}
+                                        <span class="timeline-event__badge" style="{% if event.color %}background: {{ event.color }}18; color: {{ event.color }};{% endif %}">{{ event.category }}</span>
+                                    {% endif %}
+                                </div>
+                                {% if event.spans_before or event.spans_after %}
+                                    <div class="timeline-event__meta">
+                                        {% if event.spans_before %}前日から継続{% endif %}
+                                        {% if event.spans_before and event.spans_after %} / {% endif %}
+                                        {% if event.spans_after %}翌日に継続{% endif %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                        <div class="event-popover" id="eventPopover" aria-hidden="true">
+                            <button class="event-popover__close" type="button" aria-label="閉じる">&times;</button>
+                            <div class="event-popover__header">
+                                <span class="event-popover__dot" id="popoverDot"></span>
+                                <div>
+                                    <div class="event-popover__title" id="popoverName"></div>
+                                    <div class="event-popover__time" id="popoverTime"></div>
+                                </div>
+                            </div>
+                            <div class="event-popover__category" id="popoverCategory"></div>
+                            <div class="event-popover__detail" id="popoverDetail"></div>
+                            <div class="event-popover__flags" id="popoverSpan"></div>
+                            <div class="event-popover__actions">
+                                <a class="event-popover__action event-popover__action--primary" id="popoverEditButton" href="#">編集</a>
+                                <button type="button" class="event-popover__action event-popover__action--danger" id="popoverDeleteButton">削除</button>
+                            </div>
+                        </div>
+                        <div class="create-popover" id="createPopover" aria-hidden="true">
+                            <button class="event-popover__close" type="button" aria-label="閉じる">&times;</button>
+                            <div class="create-popover__title">新しい予定を作成</div>
+                            <div class="create-popover__time" id="createPopoverTime"></div>
+                            <div class="create-popover__helper">30分刻みで開始と終了を選択できます。</div>
+                            <a class="event-popover__action event-popover__action--primary" id="createPopoverCreateButton" href="#">この時間で作成</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {% if not all_day_events and not timeline_events %}
+            <div class="empty">この日には予定がありません。</div>
+        {% endif %}
+{% endblock %}
+
+{% block extrascript %}
+    <script>
+        (function(){
+            const timelineEventsContainer = document.querySelector('.timeline-events');
+            const timelineGrid = document.querySelector('.timeline-grid');
+            const rootStyle = getComputedStyle(document.documentElement);
+            const parseLength = (value) => {
+                if (!value) {
+                    return null;
+                }
+                const parsed = parseFloat(value);
+                return Number.isFinite(parsed) ? parsed : null;
+            };
+            const resolveMinuteHeight = () => {
+                const minute = parseLength(rootStyle.getPropertyValue('--minute-height').trim());
+                if (minute && minute > 0){
+                    return minute;
+                }
+                const hour = parseLength(rootStyle.getPropertyValue('--hour-height').trim());
+                if (hour && hour > 0){
+                    return hour / 60;
+                }
+                return 1;
+            };
+            const minuteHeight = resolveMinuteHeight();
+            const bodyEl = document.body;
+            const bodyDate = bodyEl ? bodyEl.dataset.date : '';
+            const popover = document.getElementById('eventPopover');
+            const popoverFields = popover ? {
+                name: document.getElementById('popoverName'),
+                time: document.getElementById('popoverTime'),
+                category: document.getElementById('popoverCategory'),
+                detail: document.getElementById('popoverDetail'),
+                span: document.getElementById('popoverSpan'),
+                dot: document.getElementById('popoverDot'),
+                close: popover.querySelector('.event-popover__close'),
+                editButton: document.getElementById('popoverEditButton'),
+                deleteButton: document.getElementById('popoverDeleteButton'),
+            } : null;
+            const createPopover = document.getElementById('createPopover');
+            const createPopoverTime = document.getElementById('createPopoverTime');
+            const createPopoverButton = document.getElementById('createPopoverCreateButton');
+            let activeEventEl = null;
+            let deleteInFlight = false;
+            if (!timelineEventsContainer || !minuteHeight || !bodyEl || !bodyDate) return;
+
+            const preventSelection = (event) => {
+                if (bodyEl.classList.contains('timeline-dragging')){
+                    event.preventDefault();
+                }
+            };
+            document.addEventListener('selectstart', preventSelection);
+
+            function hidePopover(){
+                if (!popover) return;
+                popover.classList.remove('is-visible');
+                popover.setAttribute('aria-hidden', 'true');
+                activeEventEl = null;
+                deleteInFlight = false;
+                if (popoverFields && popoverFields.deleteButton){
+                    popoverFields.deleteButton.disabled = false;
+                }
+            }
+
+            function hideCreatePopover(){
+                if (!createPopover) return;
+                createPopover.classList.remove('is-visible');
+                createPopover.setAttribute('aria-hidden', 'true');
+            }
+
+            function buildSpanLabel(el){
+                if (!el) return '';
+                const before = el.dataset.spansBefore === 'true';
+                const after = el.dataset.spansAfter === 'true';
+                if (!before && !after) return '';
+                const labels = [];
+                if (before) labels.push('前日から継続');
+                if (after) labels.push('翌日に継続');
+                return labels.join(' / ');
+            }
+
+            function populatePopover(el){
+                if (!popoverFields) return;
+                const {
+                    name, time, category, detail, span, dot, editButton, deleteButton,
+                } = popoverFields;
+                if (name){
+                    name.textContent = el.dataset.name || '（名称未設定）';
+                }
+                if (time){
+                    time.textContent = el.dataset.time || '';
+                }
+                if (category){
+                    const categoryText = el.dataset.category || '';
+                    category.textContent = categoryText;
+                    category.style.display = categoryText ? 'inline-flex' : 'none';
+                }
+                if (detail){
+                    const detailText = el.dataset.detail || '';
+                    detail.textContent = detailText;
+                    detail.style.display = detailText ? 'block' : 'none';
+                }
+                if (span){
+                    const spanText = buildSpanLabel(el);
+                    span.textContent = spanText;
+                    span.style.display = spanText ? 'flex' : 'none';
+                }
+                if (dot){
+                    const color = el.dataset.color || '';
+                    dot.style.background = color || 'var(--accent)';
+                }
+                if (editButton){
+                    const editUrl = el.dataset.editUrl || '';
+                    editButton.style.display = editUrl ? 'inline-flex' : 'none';
+                    editButton.href = editUrl || '#';
+                }
+                if (deleteButton){
+                    const hasDelete = Boolean(el.dataset.deleteUrl);
+                    deleteButton.style.display = hasDelete ? 'inline-flex' : 'none';
+                    deleteButton.disabled = false;
+                }
+            }
+
+            function positionPopover(el){
+                if (!popover) return;
+
+                popover.style.width = '';
+                let popoverRect = popover.getBoundingClientRect();
+                let popHeight = popoverRect.height || popover.offsetHeight || 200;
+                let popWidth = popoverRect.width || popover.offsetWidth || 280;
+                const viewportPadding = 16;
+                const maxAllowedWidth = Math.max(220, window.innerWidth - viewportPadding * 2);
+
+                if (popWidth > maxAllowedWidth){
+                    popWidth = maxAllowedWidth;
+                    popover.style.width = `${popWidth}px`;
+                    popoverRect = popover.getBoundingClientRect();
+                    popHeight = popoverRect.height || popover.offsetHeight || popHeight;
+                }
+
+                const eventRect = el.getBoundingClientRect();
+                const eventCenterY = eventRect.top + (eventRect.height / 2);
+                const maxTop = Math.max(viewportPadding, window.innerHeight - viewportPadding - popHeight);
+                let top = eventCenterY - (popHeight / 2);
+                top = Math.max(viewportPadding, Math.min(top, maxTop));
+                popover.style.top = `${top}px`;
+
+                const spaceRight = window.innerWidth - eventRect.right - viewportPadding;
+                const spaceLeft = eventRect.left - viewportPadding;
+                let left;
+
+                if (spaceRight >= popWidth * 0.6){
+                    left = Math.min(window.innerWidth - viewportPadding - popWidth, eventRect.right + 16);
+                } else if (spaceLeft >= popWidth * 0.6){
+                    left = Math.max(viewportPadding, eventRect.left - popWidth - 16);
+                } else {
+                    left = viewportPadding;
+                }
+
+                left = Math.max(viewportPadding, Math.min(left, window.innerWidth - viewportPadding - popWidth));
+                popover.style.left = `${left}px`;
+            }
+
+            function showPopover(el){
+                if (!popover) return;
+                hideCreatePopover();
+                populatePopover(el);
+                popover.style.visibility = 'hidden';
+                popover.classList.add('is-visible');
+                popover.setAttribute('aria-hidden', 'false');
+                positionPopover(el);
+                popover.style.visibility = '';
+                activeEventEl = el;
+                deleteInFlight = false;
+            }
+
+            if (popoverFields && popoverFields.close){
+                popoverFields.close.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    hidePopover();
+                });
+            }
+
+            function minutesToLabel(minutes){
+                minutes = Math.max(0, Math.min(1440, minutes));
+                const h = Math.floor(minutes / 60);
+                const m = minutes % 60;
+                return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+            }
+
+            function getCsrfToken(){
+                const match = document.cookie.match(/csrftoken=([^;]+)/);
+                return match ? decodeURIComponent(match[1]) : '';
+            }
+
+            function getContainerHeight(){
+                return timelineEventsContainer.clientHeight || (timelineEventsContainer.parentElement ? timelineEventsContainer.parentElement.clientHeight : 0);
+            }
+
+            function persistPosition(el, startMinutes){
+                const duration = parseInt(el.dataset.duration || '0', 10) || 0;
+                const id = el.dataset.id;
+                if (!id || !bodyDate) return Promise.resolve();
+
+                const payload = {
+                    id,
+                    date: bodyDate,
+                    start_minutes: startMinutes,
+                    duration_minutes: duration,
+                };
+
+                return fetch('/tama/api/schedule/move/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCsrfToken(),
+                    },
+                    body: JSON.stringify(payload),
+                    credentials: 'include',
+                }).then(resp => {
+                    if (!resp.ok){
+                        throw new Error('Failed to update schedule');
+                    }
+                    return resp.json();
+                });
+            }
+
+            timelineEventsContainer.addEventListener('click', (event) => {
+                const target = event.target.closest('.timeline-event');
+                if (!target) return;
+                if (target.dataset.dragging === 'true') return;
+                const shouldIgnore = target.dataset.ignoreClick === 'true';
+                delete target.dataset.ignoreClick;
+                if (shouldIgnore) return;
+                event.stopPropagation();
+                if (activeEventEl === target && popover && popover.classList.contains('is-visible')){
+                    hidePopover();
+                    return;
+                }
+                showPopover(target);
+            });
+
+            function deleteActiveEvent(){
+                if (!popoverFields || !popoverFields.deleteButton || !activeEventEl) return;
+                if (deleteInFlight) return;
+                const url = activeEventEl.dataset.deleteUrl;
+                if (!url) return;
+                if (!window.confirm('この予定を削除しますか？')){
+                    return;
+                }
+                deleteInFlight = true;
+                popoverFields.deleteButton.disabled = true;
+                fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCsrfToken(),
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    credentials: 'include',
+                }).then(resp => {
+                    if (!resp.ok){
+                        throw new Error('Failed to delete schedule');
+                    }
+                    return resp.json();
+                }).then(() => {
+                    if (activeEventEl){
+                        activeEventEl.remove();
+                    }
+                    hidePopover();
+                }).catch(err => {
+                    console.error(err);
+                    window.alert('削除に失敗しました。時間をおいて再度お試しください。');
+                    deleteInFlight = false;
+                    if (popoverFields.deleteButton){
+                        popoverFields.deleteButton.disabled = false;
+                    }
+                });
+            }
+
+            if (popoverFields && popoverFields.deleteButton){
+                popoverFields.deleteButton.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    deleteActiveEvent();
+                });
+            }
+
+            if (createPopover){
+                const closeBtn = createPopover.querySelector('.event-popover__close');
+                if (closeBtn){
+                    closeBtn.addEventListener('click', (event) => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        hideCreatePopover();
+                    });
+                }
+            }
+
+            function buildCreateUrl(startMinutes, durationMinutes){
+                const params = new URLSearchParams({
+                    date: bodyDate,
+                    start_minutes: String(startMinutes),
+                    duration_minutes: String(durationMinutes),
+                });
+                return `/tama/schedule/new/?${params.toString()}`;
+            }
+
+            function positionCreatePopover(clientX, clientY){
+                if (!createPopover) return;
+                const padding = 16;
+                const popWidth = createPopover.offsetWidth || 260;
+                const popHeight = createPopover.offsetHeight || 160;
+                let left = clientX + 16;
+                if (left + popWidth > window.innerWidth - padding){
+                    left = clientX - popWidth - 16;
+                }
+                left = Math.max(padding, Math.min(left, window.innerWidth - popWidth - padding));
+                let top = clientY - (popHeight / 2);
+                top = Math.max(padding, Math.min(top, window.innerHeight - popHeight - padding));
+                createPopover.style.left = `${left}px`;
+                createPopover.style.top = `${top}px`;
+            }
+
+            function showCreatePopover(event, startMinutes, durationMinutes){
+                if (!createPopover || !createPopoverButton || !createPopoverTime) return;
+                hideCreatePopover();
+                hidePopover();
+                createPopoverTime.textContent = `${minutesToLabel(startMinutes)} - ${minutesToLabel(startMinutes + durationMinutes)}`;
+                createPopoverButton.href = buildCreateUrl(startMinutes, durationMinutes);
+                createPopover.style.visibility = 'hidden';
+                createPopover.classList.add('is-visible');
+                createPopover.setAttribute('aria-hidden', 'false');
+                positionCreatePopover(event.clientX, event.clientY);
+                createPopover.style.visibility = '';
+            }
+
+            if (timelineGrid){
+                timelineGrid.addEventListener('click', (event) => {
+                    if (event.target.closest('.timeline-event')) return;
+                    if (event.target.closest('.event-popover') || event.target.closest('.create-popover')) return;
+                    const rect = timelineGrid.getBoundingClientRect();
+                    let offsetY = event.clientY - rect.top;
+                    const totalHeight = timelineGrid.offsetHeight || (minuteHeight * 1440);
+                    offsetY = Math.max(0, Math.min(offsetY, totalHeight));
+                    let minutes = offsetY / minuteHeight;
+                    minutes = Math.ceil(minutes / 30) * 30;
+                    minutes = Math.min(Math.max(0, minutes), 1380);
+                    const duration = 60;
+                    showCreatePopover(event, minutes, duration);
+                });
+            }
+
+            document.addEventListener('click', (event) => {
+                const targetIsEvent = event.target.closest('.timeline-event');
+                if (
+                    popover &&
+                    popover.classList.contains('is-visible') &&
+                    !targetIsEvent &&
+                    !popover.contains(event.target)
+                ){
+                    hidePopover();
+                }
+                if (
+                    createPopover &&
+                    createPopover.classList.contains('is-visible') &&
+                    !createPopover.contains(event.target) &&
+                    !event.target.closest('.timeline-grid')
+                ){
+                    hideCreatePopover();
+                }
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape'){
+                    hidePopover();
+                    hideCreatePopover();
+                }
+            });
+
+            function attachDrag(el){
+                if (el.dataset.draggable !== 'true'){
+                    return;
+                }
+
+                const duration = parseInt(el.dataset.duration || '0', 10) || 0;
+                const maxStart = Math.max(0, 1440 - duration);
+                let isDragging = false;
+                let pointerMoved = false;
+                let startPointerY = 0;
+                let startMinutes = parseFloat(el.dataset.startMinutes || '0') || 0;
+                let currentMinutes = startMinutes;
+                const setDraggingState = (state) => {
+                    if (state){
+                        el.dataset.dragging = 'true';
+                    } else {
+                        delete el.dataset.dragging;
+                    }
+                };
+
+                const clampMinutes = (m) => Math.max(0, Math.min(m, maxStart));
+                const snapMinutes = (m) => clampMinutes(Math.round(m / 30) * 30);
+                const applyMinutes = (m, snap = true) => {
+                    currentMinutes = snap ? snapMinutes(m) : clampMinutes(m);
+                    el.style.top = (currentMinutes * minuteHeight) + 'px';
+                };
+
+                const onMouseMove = (event) => {
+                    event.preventDefault();
+                    const deltaMinutes = (event.clientY - startPointerY) / minuteHeight;
+                    if (!pointerMoved && Math.abs(deltaMinutes) > 0.5){
+                        pointerMoved = true;
+                        isDragging = true;
+                        el.classList.add('timeline-event--dragging');
+                        bodyEl.classList.add('timeline-dragging');
+                        setDraggingState(true);
+                        hidePopover();
+                    }
+                    if (!pointerMoved) return;
+
+                    const containerHeight = getContainerHeight();
+                    const maxMinutesByHeight = clampMinutes((containerHeight - el.offsetHeight) / minuteHeight);
+                    const tentative = Math.max(0, Math.min(startMinutes + deltaMinutes, maxMinutesByHeight));
+                    applyMinutes(tentative, true);
+                };
+
+                const onMouseUp = () => {
+                    document.removeEventListener('mousemove', onMouseMove);
+                    document.removeEventListener('mouseup', onMouseUp);
+                    if (isDragging){
+                        bodyEl.classList.remove('timeline-dragging');
+                        setDraggingState(false);
+                        el.dataset.ignoreClick = 'true';
+                    }
+                    if (!isDragging){
+                        pointerMoved = false;
+                        return;
+                    }
+                    el.classList.remove('timeline-event--dragging');
+
+                    const originalStart = startMinutes;
+                    if (currentMinutes === originalStart){
+                        pointerMoved = false;
+                        isDragging = false;
+                        applyMinutes(originalStart, false);
+                        return;
+                    }
+
+                    persistPosition(el, currentMinutes).then(() => {
+                        el.dataset.startMinutes = String(currentMinutes);
+                        el.dataset.time = minutesToLabel(currentMinutes) + ' - ' + minutesToLabel(currentMinutes + duration);
+                        el.dataset.spansBefore = 'false';
+                        el.dataset.spansAfter = 'false';
+                        const timeLabel = el.querySelector('.timeline-event__time');
+                        if (timeLabel){
+                            timeLabel.textContent = el.dataset.time;
+                        }
+                    }).catch(err => {
+                        console.error(err);
+                        applyMinutes(originalStart, false);
+                    }).finally(() => {
+                        isDragging = false;
+                        pointerMoved = false;
+                    });
+                };
+
+                el.addEventListener('mousedown', (event) => {
+                    if (event.button !== 0) return;
+                    hidePopover();
+                    isDragging = false;
+                    pointerMoved = false;
+                    startPointerY = event.clientY;
+                    startMinutes = parseFloat(el.dataset.startMinutes || '0') || 0;
+                    currentMinutes = startMinutes;
+                    setDraggingState(false);
+                    document.addEventListener('mousemove', onMouseMove);
+                    document.addEventListener('mouseup', onMouseUp);
+                });
+
+                applyMinutes(currentMinutes, true);
+            }
+
+            Array.from(document.querySelectorAll('.timeline-event')).forEach(attachDrag);
+        })();
+    </script>
+{% endblock %}

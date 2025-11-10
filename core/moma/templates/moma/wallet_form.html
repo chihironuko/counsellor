@@ -1,0 +1,75 @@
+{% extends "moma/base_component/base.html" %}
+
+{% block content %}
+  <div class="panel">
+    <div class="panel__title">ウォレット追加</div>
+    <form method="post">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="error">{{ form.non_field_errors }}</div>
+      {% endif %}
+      <div class="table-wrapper">
+        <table class="table table--detail">
+          <tbody>
+            <tr><th>名称</th><td>{{ form.wallet_name }}{{ form.wallet_name.errors }}</td></tr>
+            <tr><th>種別</th><td>{{ form.wallet_type }}{{ form.wallet_type.errors }}</td></tr>
+            <tr><th>残高</th><td>{{ form.wallet_balance }}{{ form.wallet_balance.errors }}</td></tr>
+            <tr class="row-cc"><th>締め日</th><td>{{ form.billing_date }}{{ form.billing_date.errors }}</td></tr>
+            <tr class="row-cc"><th>引き落とし日</th><td>{{ form.payment_due_date }}{{ form.payment_due_date.errors }}</td></tr>
+            <tr class="row-cc"><th>限度額</th><td>{{ form.credit_limit }}{{ form.credit_limit.errors }}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top:12px">
+        <button type="submit" class="btn">登録</button>
+      </div>
+    </form>
+  </div>
+  <script>
+  // 種別がクレジット(2)のときのみ、締め日/引落/限度額を表示
+  (function(){
+    const typeSel = document.querySelector('[name="wallet_type"]');
+    const rows = document.querySelectorAll('.row-cc');
+    function update(){
+      const v = typeSel ? Number(typeSel.value) : null;
+      rows.forEach(r => r.style.display = (v === 2) ? '' : 'none');
+    }
+    if (typeSel){ typeSel.addEventListener('change', update); update(); }
+  })();
+
+  // 締め日・引き落とし日の入力値を 1-28 または 99 に制限
+  (function(){
+    const fieldNames = ["billing_date", "payment_due_date"];
+    const isAllowedValue = (raw, input) => {
+      if (raw === "" || raw === null) {
+        return true;
+      }
+      const num = Number(raw);
+      if (!Number.isInteger(num)) {
+        return false;
+      }
+      const baseMax = Number(input?.dataset.allowExtendedMax ?? 28);
+      return (num >= 1 && num <= baseMax) || num === 99;
+    };
+    const applyValidation = (input) => {
+      if (!input) {
+        return;
+      }
+      input.addEventListener("input", () => {
+        if (isAllowedValue(input.value, input)) {
+          input.setCustomValidity("");
+        } else {
+          input.setCustomValidity("1〜28 または 99 を入力してください。");
+        }
+      });
+      // 初期状態にも反映
+      if (!isAllowedValue(input.value, input)) {
+        input.dispatchEvent(new Event("input"));
+      }
+    };
+    fieldNames
+      .map((name) => document.querySelector(`[name="${name}"]`))
+      .forEach(applyValidation);
+  })();
+  </script>
+{% endblock %}

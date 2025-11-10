@@ -1,0 +1,64 @@
+{% extends "tama/base.html" %}
+{% load static %}
+
+{% block title %}タスクカレンダー{% endblock %}
+
+{% block extrastyle %}
+    <link rel="stylesheet" href="{% static 'tama/css/calendar.css' %}">
+{% endblock %}
+
+{% block content %}
+    <h1>タスクカレンダー</h1>
+    <div class="calendar-nav">
+        <div class="calendar-nav__group">
+            <a class="btn" href="?month={{ prev_month_param }}">← 前月</a>
+            <div class="calendar-nav__label">{{ month_label }}</div>
+            <a class="btn" href="?month={{ next_month_param }}">翌月 →</a>
+        </div>
+        <div class="calendar-nav__group">
+            <a class="btn" href="?">今月</a>
+        </div>
+    </div>
+
+    <div class="calendar">
+        <table>
+            <thead>
+                <tr>
+                    <th>日</th>
+                    <th>月</th>
+                    <th>火</th>
+                    <th>水</th>
+                    <th>木</th>
+                    <th>金</th>
+                    <th>土</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for week in weeks %}
+                    <tr>
+                        {% for day in week %}
+                            <td>
+                                <div class="calendar-day {% if day.is_today %}calendar-day--today{% endif %}">
+                                    <div class="day-label
+                                        {% if not day.is_current_month %} day-label--muted{% endif %}
+                                        {% if day.is_today %} day-label--today{% endif %}">
+                                        <a class="day-label__link" href="{% url 'tama_calendar_day' year=day.date.year month=day.date.month day=day.date.day %}">{{ day.date.day }}</a>
+                                    </div>
+                                    {% for event in day.events %}
+                                        <div class="event {% if event.color %}event--custom{% endif %}" style="{% if event.color %}background: {{ event.color }}1a; border-left-color: {{ event.color }};{% endif %}">
+                                            {% if event.time %}<span class="event__time">{{ event.time }}</span>{% endif %}
+                                            <span>{{ event.name }}</span>
+                                            {% if event.category %}<div style="font-size:11px; color: var(--muted);">{{ event.category }}</div>{% endif %}
+                                        </div>
+                                    {% empty %}
+                                        <div style="font-size:12px; color: var(--muted);">予定なし</div>
+                                    {% endfor %}
+                                </div>
+                            </td>
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% load static %}
+<div class="sidebar" id="sidebar">
+    <div class="menu-item menu-item--static" id="toggleSidebar"><i>☰</i><span>Menu</span></div>
+
+    <div class="menu-group">
+        <div class="menu-item accordion-toggle" role="button" tabindex="0" aria-expanded="false">
+            <i>SYS</i>
+            <span>システム</span>
+            <b class="caret">&#9656;</b>
+        </div>
+        <div class="submenu">
+            <a class="submenu-item{% if request.path == '/toma/top/' %} submenu-item--active{% endif %}" href="/toma/top/">総合管理</a>
+            <a class="submenu-item{% if request.path == '/tama/top/' %} submenu-item--active{% endif %}" href="{% url 'tama_top' %}">予定管理</a>
+            <a class="submenu-item{% if request.path == '/moma/top/' %} submenu-item--active{% endif %}" href="/moma/top/">金銭管理</a>
+        </div>
+    </div>
+
+    <div class="menu-group">
+        <div class="menu-item accordion-toggle"><i>💼</i><span>ウォレット</span><b class="caret">&#9656;</b></div>
+        <div class="submenu">
+            <a class="submenu-item" href="{% url 'wallet_list' %}">ウォレット一覧</a>
+            <a class="submenu-item" href="{% url 'wallet_create' %}">ウォレット追加</a>
+        </div>
+    </div>
+
+    <div class="menu-group">
+        <div class="menu-item accordion-toggle"><i>¥</i><span>取引管理</span><b class="caret">&#9656;</b></div>
+        <div class="submenu">
+            <a class="submenu-item" href="{% url 'top' %}">ダッシュボード</a>
+            <a class="submenu-item" href="{% url 'transaction_list' %}">取引一覧</a>
+            <a class="submenu-item" href="{% url 'transaction_create' %}">取引を追加</a>
+            <a class="submenu-item" href="{% url 'transaction_category_list' %}">カテゴリ一覧</a>
+            <a class="submenu-item" href="{% url 'transaction_category_create' %}">カテゴリ追加</a>
+            <a class="submenu-item" href="{% url 'subscription_list' %}">サブスク一覧</a>
+            <a class="submenu-item" href="{% url 'subscription_create' %}">サブスク追加</a>
+        </div>
+    </div>
+
+    <div class="menu-group">
+        <div class="menu-item accordion-toggle"><i>⚙</i><span>設定</span><b class="caret">&#9656;</b></div>
+        <div class="submenu">
+            <div class="submenu-item">menu1</div>
+            <div class="submenu-item">menu2</div>
+            <div class="submenu-item">menu3</div>
+        </div>
+    </div>
+
+    <div class="sidebar-footer">
+        <form action="{% url 'logout' %}" method="post" class="logout-form">
+            {% csrf_token %}
+            <button type="submit" class="menu-item logout-button menu-item--static">
+                <i>↩︎</i>
+                <span>ログアウト</span>
+            </button>
+        </form>
+    </div>
+</div>
+
+<script src="{% static 'js/sidebar.js' %}"></script>

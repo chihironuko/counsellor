@@ -1,0 +1,45 @@
+{% extends "moma/base_component/base.html" %}
+{% load humanize %}
+
+{% block content %}
+  <div class="panel">
+    <div class="panel__title">定期収支一覧</div>
+    <div class="panel__actions">
+      <a href="{% url 'subscription_create' %}" class="btn">定期収支を追加</a>
+    </div>
+    <div class="table-wrapper">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>名称</th>
+            <th>金額</th>
+            <th>ウォレット</th>
+            <th>カテゴリ</th>
+            <th>請求間隔</th>
+            <th>日数間隔</th>
+            <th>月間間隔</th>
+            <th>請求日(1-28)</th>
+            <th>初回請求日</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in subscriptions %}
+            <tr>
+              <td>{{ s.subscription_name|default_if_none:"" }}</td>
+              <td style="text-align:right">{{ s.subscription_amount|default_if_none:""|intcomma }}</td>
+              <td>{{ s.wallet_id.wallet_name|default_if_none:"" }}</td>
+              <td>{{ s.category_id|default_if_none:"" }}</td>
+              <td>{{ s.billing_cycle_display|default_if_none:"" }}</td>
+              <td>{{ s.billing_daily_cycle|default_if_none:"" }}</td>
+              <td>{{ s.billing_monthly_cycle|default_if_none:"" }}</td>
+              <td>{{ s.billing_date|default_if_none:"" }}</td>
+              <td>{{ s.initial_billing_date|date:"Y-m-d H:i" }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="9">データがありません。</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

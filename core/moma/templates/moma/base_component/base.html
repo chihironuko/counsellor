@@ -1,0 +1,36 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% endblock %}</title>
+    <!-- 共通CSS 
+    <link rel="stylesheet" href="{% static 'app/css/reset.css' %}">
+    <link rel="stylesheet" href="{% static 'app/css/common.css' %}">
+    -->
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'css/sidebar-accordion.css' %}">
+    <!-- ページ固有のCSS -->
+    {% block extrastyle %}{% endblock %}
+    <!-- ページ固有のメタタグやJSなど -->
+    {% block extrahead %}{% endblock %}
+</head>
+<body>
+  <div class="container">
+    {% include "moma/base_component/sidebar.html" %}
+    
+    <div class="container__wrapper content">
+
+        {% include "moma/base_component/header.html" %}
+
+        <main class="main">
+            {% block content %}{% endblock %}
+        </main>
+        
+    </div>
+  </div>
+  {% block extrascript %}{% endblock %} 
+</body>
+</html>

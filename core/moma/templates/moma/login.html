@@ -1,0 +1,33 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login</title>
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'moma/css/login.css' %}">
+</head>
+<body>
+  <div id="logout-popup" class="logout-popup" role="status" aria-live="polite">ログアウトしました</div>
+  <div class="login-container">
+    <h1 class="login-title">ログイン</h1>
+    {% if error %}
+      <div class="error">{{ error }}</div>
+    {% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-row">
+        <label for="login">ユーザー名 または メールアドレス</label>
+        <input id="login" name="login" type="text" autofocus required />
+      </div>
+      <div class="form-row">
+        <label for="password">パスワード</label>
+        <input id="password" name="password" type="password" required />
+      </div>
+      <button type="submit" class="btn">ログイン</button>
+    </form>
+  </div>
+  <script src="{% static 'moma/js/login.js' %}"></script>
+  </body>
+  </html>

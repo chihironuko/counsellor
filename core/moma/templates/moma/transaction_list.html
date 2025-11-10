@@ -1,0 +1,101 @@
+{% extends "moma/base_component/base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block content %}
+  <div class="panel transaction-list">
+    <div class="panel__title">収支一覧</div>
+    <div class="panel__actions">
+      <a href="{% url 'transaction_create' %}" class="btn">収支を追加</a>
+    </div>
+    <form method="get" class="filters" style="margin-bottom:12px">
+      <div class="field">
+        <label>ウォレット</label>
+        <select name="wallet_id">
+          <option value="">すべて</option>
+          {% for w in filter_wallets %}
+            <option value="{{ w.id }}" {% if current.wallet_id == w.id|stringformat:'s' %}selected{% endif %}>{{ w.wallet_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>カテゴリ</label>
+        <select name="category_id">
+          <option value="">すべて</option>
+          {% for label, items in filter_category_groups %}
+            <optgroup label="{{ label }}">
+              {% for c in items %}
+                <option value="{{ c.id }}" {% if current.category_id == c.id|stringformat:'s' %}selected{% endif %}>{{ c.name }}</option>
+              {% endfor %}
+            </optgroup>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>所得分類</label>
+        <select name="income_category">
+          <option value="">すべて</option>
+          {% for val,label in filter_income_choices %}
+            <option value="{{ val }}" {% if current.income_category == val|stringformat:'s' %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>期間</label>
+        <span class="date-range">
+          <span class="date-control">
+            <input type="date" name="date_from" value="{{ current.date_from }}">
+            <button type="button" class="btn btn--icon open-picker" data-target="date_from" aria-label="開始日カレンダーを開く">📅</button>
+          </span>
+          <span> ～ </span>
+          <span class="date-control">
+            <input type="date" name="date_to" value="{{ current.date_to }}">
+            <button type="button" class="btn btn--icon open-picker" data-target="date_to" aria-label="終了日カレンダーを開く">📅</button>
+          </span>
+        </span>
+      </div>
+      <div class="field">
+        <label>名称</label>
+        <input type="text" name="q" value="{{ current.q }}" placeholder="名称を含む">
+      </div>
+      <div class="field">
+        <button type="submit" class="btn">絞り込み</button>
+      </div>
+    </form>
+    <div class="table-wrapper">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>取引日</th>
+            <th>ウォレット名</th>
+            <th>名称</th>
+            <th>カテゴリ</th>
+            <th>所得分類</th>
+            <th>入金</th>
+            <th>出金</th>
+            <th>残高</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for tx in transactions %}
+            <tr>
+              <td>{{ tx.transaction_date|date:"Y-m-d H:i" }}</td>
+              <td>{{ tx.wallet_id.wallet_name }}</td>
+              <td><a href="{% url 'transaction_detail' pk=tx.pk %}">{{ tx.transaction_name }}</a></td>
+              <td>{{ tx.category_id }}</td>
+              <td>{% if tx.income_category is not None %}{{ tx.get_income_category_display }}{% endif %}</td>
+              <td style="text-align:right">{% if tx.deposit_amount %}{{ tx.deposit_amount|intcomma }}{% endif %}</td>
+              <td style="text-align:right">{% if tx.withdrawal_amount %}{{ tx.withdrawal_amount|intcomma }}{% endif %}</td>
+              <td style="text-align:right">{{ tx.account_balance|intcomma }}</td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="8">データがありません。</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <script src="{% static 'moma/js/transaction_filters.js' %}"></script>
+{% endblock %}
