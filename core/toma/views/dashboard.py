@@ -2,9 +2,11 @@ from __future__ import annotations
 
 import calendar
 from datetime import date, datetime, time, timedelta
+from collections import defaultdict
 
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Min, Sum
+from django.db.models.functions import TruncDate
 from django.utils import timezone
 from django.views.generic import TemplateView
 
@@ -58,6 +60,121 @@ class DashboardView(CalendarHelperMixin, LoginRequiredMixin, TemplateView):
             .get("total") or 0
         )
         return expenses, subscription_total
+
+    def _build_daily_spending_map(self, calendar_start: date, calendar_end: date) -> dict[date, int]:
+        """Aggregate withdrawals and subscription dues for each day in the grid."""
+        if calendar_start > calendar_end:
+            return {}
+
+        tz = timezone.get_current_timezone()
+        start_dt = timezone.make_aware(datetime.combine(calendar_start, time.min), tz)
+        end_dt = timezone.make_aware(datetime.combine(calendar_end, time.max), tz)
+        totals: dict[date, int] = defaultdict(int)
+        user = self.request.user
+
+        daily_transactions = (
+            Transaction.objects
+            .filter(
+                user_id=user,
+                deleted_at__isnull=True,
+                withdrawal_amount__isnull=False,
+                transaction_date__range=(start_dt, end_dt),
+            )
+            .annotate(day=TruncDate("transaction_date", tzinfo=tz))
+            .values("day")
+            .annotate(total=Sum("withdrawal_amount"))
+        )
+        for row in daily_transactions:
+            day = row.get("day")
+            if day:
+                totals[day] += row.get("total") or 0
+
+        subscriptions = (
+            Subscription.objects
+            .filter(
+                user_id=user,
+                deleted_at__isnull=True,
+                subscribe_status=True,
+            )
+        )
+        for sub in subscriptions:
+            amount = int(sub.subscription_amount or 0)
+            if amount <= 0:
+                continue
+            for due_date in self._subscription_due_dates_in_range(sub, calendar_start, calendar_end):
+                totals[due_date] += amount
+
+        return dict(totals)
+
+    def _subscription_due_dates_in_range(self, subscription: Subscription, range_start: date, range_end: date) -> list[date]:
+        """Return all due dates for a subscription within the provided range."""
+        if subscription.initial_billing_date is None:
+            return []
+
+        tz = timezone.get_current_timezone()
+        initial_dt = subscription.initial_billing_date
+        initial_local = timezone.localtime(initial_dt, tz) if timezone.is_aware(initial_dt) else initial_dt
+        current = initial_local.date()
+
+        if current > range_end:
+            return []
+
+        guard = 0
+        while current < range_start:
+            next_due = self._next_subscription_due_date(subscription, current)
+            if not next_due or next_due <= current:
+                return []
+            current = next_due
+            guard += 1
+            if guard > 600:
+                # Prevent runaway loops in case of invalid data
+                return []
+
+        due_dates: list[date] = []
+        while current <= range_end:
+            if current >= range_start:
+                due_dates.append(current)
+            next_due = self._next_subscription_due_date(subscription, current)
+            if not next_due or next_due <= current:
+                break
+            current = next_due
+            guard += 1
+            if guard > 1200:
+                break
+
+        return due_dates
+
+    def _next_subscription_due_date(self, subscription: Subscription, from_date: date) -> date | None:
+        """Calculate the next due date based on the subscription's billing cycle."""
+        cycle = subscription.billing_cycle_type
+
+        if cycle == 0:
+            interval = subscription.billing_daily_cycle or 0
+            if interval <= 0:
+                return None
+            return from_date + timedelta(days=interval)
+
+        if cycle in (1, 2):
+            interval = subscription.billing_monthly_cycle or 1
+            target_year, target_month = self._add_months(from_date.year, from_date.month, interval)
+            if cycle == 1:
+                last_day = calendar.monthrange(target_year, target_month)[1]
+                return date(target_year, target_month, last_day)
+            return date(target_year, target_month, 1)
+
+        if cycle == 3:
+            day = subscription.billing_date or from_date.day
+            interval = subscription.billing_monthly_cycle or 1
+            target_year, target_month = self._add_months(from_date.year, from_date.month, interval)
+            return date(target_year, target_month, day)
+
+        return None
+
+    def _add_months(self, year: int, month: int, delta: int) -> tuple[int, int]:
+        total = (year * 12 + (month - 1)) + delta
+        new_year = total // 12
+        new_month = total % 12 + 1
+        return new_year, new_month
 
     def _resolve_schedule_window(
         self,
@@ -174,6 +291,11 @@ class DashboardView(CalendarHelperMixin, LoginRequiredMixin, TemplateView):
         if min_hourly_wage:
             required_hours = remaining_amount / min_hourly_wage if remaining_amount > 0 else 0
 
+        calendar_days = [day for week in month_weeks for day in week]
+        calendar_start = min(calendar_days) if calendar_days else month_first
+        calendar_end = max(calendar_days) if calendar_days else month_last
+        daily_spending = self._build_daily_spending_map(calendar_start, calendar_end)
+
         grid = []
         for week in month_weeks:
             grid.append([
@@ -182,6 +304,7 @@ class DashboardView(CalendarHelperMixin, LoginRequiredMixin, TemplateView):
                     "is_current_month": day.month == month_start.month,
                     "is_today": day == today,
                     "events": events_map.get(day, []),
+                    "expense_total": daily_spending.get(day, 0),
                 }
                 for day in week
             ])

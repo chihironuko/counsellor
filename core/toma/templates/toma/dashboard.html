@@ -1,4 +1,4 @@
-﻿{% load static %}
+﻿{% load static humanize %}
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -124,6 +124,7 @@
                                                         <span class="day-number">{{ day.date.day }}</span>
                                                         {% if day.is_today %}<span class="today-pill">今日</span>{% endif %}
                                                     </a>
+                                                    <span class="day-expense">&yen;{{ day.expense_total|default_if_none:0|intcomma }}</span>
                                                 </div>
                                                 {% with day.events|length as events_count %}
                                                 <div class="calendar-day__events{% if events_count > 2 %} calendar-day__events--clipped{% endif %}">
