@@ -54,7 +54,7 @@
                     <div class="timeline-hours-placeholder"></div>
                     <div class="timeline-events">
                         {% for event in timeline_events %}
-                            <div class="timeline-event {% if event.color %}timeline-event--custom{% endif %}"
+                            <div class="timeline-event {% if event.color %}timeline-event--custom{% endif %}{% if event.duration_minutes < 30 %} timeline-event--compact{% endif %}"
                                  data-id="{{ event.id }}"
                                  data-name="{{ event.name|escapejs }}"
                                  data-time="{{ event.time|escapejs }}"
@@ -165,7 +165,24 @@
             const createPopoverButton = document.getElementById('createPopoverCreateButton');
             let activeEventEl = null;
             let deleteInFlight = false;
-            if (!timelineEventsContainer || !minuteHeight || !bodyEl || !bodyDate) return;
+
+            if (!timelineEventsContainer || !minuteHeight) return;
+
+            const timelineEventElements = Array.from(timelineEventsContainer.querySelectorAll('.timeline-event'));
+            const applyEventDimensions = (el) => {
+                const startMinutes = parseFloat(el.dataset.startMinutes || '0') || 0;
+                const durationMinutes = Math.max(parseFloat(el.dataset.duration || '0') || 0, 1);
+                el.style.top = (startMinutes * minuteHeight) + 'px';
+                el.style.height = (durationMinutes * minuteHeight) + 'px';
+                if (durationMinutes < 30) {
+                    el.classList.add('timeline-event--compact');
+                } else {
+                    el.classList.remove('timeline-event--compact');
+                }
+            };
+            timelineEventElements.forEach(applyEventDimensions);
+
+            if (!bodyEl || !bodyDate) return;
 
             const preventSelection = (event) => {
                 if (bodyEl.classList.contains('timeline-dragging')){
@@ -599,10 +616,10 @@
                     document.addEventListener('mouseup', onMouseUp);
                 });
 
-                applyMinutes(currentMinutes, true);
+                applyMinutes(currentMinutes, false);
             }
 
-            Array.from(document.querySelectorAll('.timeline-event')).forEach(attachDrag);
+            timelineEventElements.forEach(attachDrag);
         })();
     </script>
 {% endblock %}

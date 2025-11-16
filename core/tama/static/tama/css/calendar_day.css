@@ -201,8 +201,7 @@ body.timeline-dragging * {
     position: absolute;
     left: 0;
     right: 0;
-    min-height: calc(18px + var(--minute-height) * 6);
-    padding: 8px 12px;
+    padding: 6px 12px;
     border-radius: 12px;
     border-left: 5px solid var(--accent);
     background: rgba(251, 191, 36, 0.18);
@@ -213,6 +212,7 @@ body.timeline-dragging * {
     gap: 4px;
     cursor: default;
     transition: transform 0.12s ease, box-shadow 0.12s ease;
+    overflow: hidden;
 }
 
 .timeline-event[data-draggable="true"] {
@@ -229,6 +229,19 @@ body.timeline-dragging * {
     opacity: 0.85;
     box-shadow: 0 18px 32px rgba(37, 99, 235, 0.26) !important;
     transform: none !important;
+}
+
+.timeline-event--compact {
+    padding: 4px 8px;
+    gap: 2px;
+}
+
+.timeline-event--compact .timeline-event__time {
+    font-size: 11px;
+}
+
+.timeline-event--compact .timeline-event__name {
+    font-size: 13px;
 }
 
 .timeline-event__header {

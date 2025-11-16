@@ -64,7 +64,7 @@
                         <div class="timeline-events">
                             {% if timeline_events %}
                                 {% for event in timeline_events %}
-                                    <div class="timeline-event {% if event.color %}timeline-event--custom{% endif %}"
+                                    <div class="timeline-event {% if event.color %}timeline-event--custom{% endif %}{% if event.duration_minutes < 30 %} timeline-event--compact{% endif %}"
                                          style="top: calc({{ event.start_minutes }} * var(--minute-height));
                                                 height: calc({{ event.duration_minutes }} * var(--minute-height));
                                                 {% if event.color %}border-left-color: {{ event.color }}; background: {{ event.color }}26;{% endif %}">
