@@ -128,14 +128,10 @@ class CalendarHelperMixin:
 
         start_minutes = int((display_start - day_start).total_seconds() // 60)
         start_minutes = max(0, min(start_minutes, 1439))
-        start_minutes = (start_minutes // 30) * 30
 
         end_minutes = int((display_end - day_start).total_seconds() // 60)
-        duration_minutes = max(end_minutes - start_minutes, 0)
-
-        if duration_minutes < 30:
-            end_minutes = min(start_minutes + 30, 1440)
-            duration_minutes = end_minutes - start_minutes
+        end_minutes = max(start_minutes + 1, min(end_minutes, 1440))
+        duration_minutes = end_minutes - start_minutes
 
         spans_before = start_dt < day_start
         spans_after = end_dt > day_end

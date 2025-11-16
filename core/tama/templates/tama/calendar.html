@@ -44,15 +44,33 @@
                                         {% if day.is_today %} day-label--today{% endif %}">
                                         <a class="day-label__link" href="{% url 'tama_calendar_day' year=day.date.year month=day.date.month day=day.date.day %}">{{ day.date.day }}</a>
                                     </div>
-                                    {% for event in day.events %}
-                                        <div class="event {% if event.color %}event--custom{% endif %}" style="{% if event.color %}background: {{ event.color }}1a; border-left-color: {{ event.color }};{% endif %}">
-                                            {% if event.time %}<span class="event__time">{{ event.time }}</span>{% endif %}
-                                            <span>{{ event.name }}</span>
-                                            {% if event.category %}<div style="font-size:11px; color: var(--muted);">{{ event.category }}</div>{% endif %}
+                                    {% with day.events|length as events_count %}
+                                        <div class="calendar-day__events{% if events_count > 2 %} calendar-day__events--clipped{% endif %}">
+                                            {% if events_count == 0 %}
+                                                <div class="calendar-empty">予定なし</div>
+                                            {% else %}
+                                                {% for event in day.events %}
+                                                    {% if forloop.counter <= 2 %}
+                                                        <div class="calendar-event" style="--event-color: {{ event.color|default:'#38bdf8' }};">
+                                                            {% if event.time %}
+                                                                <span class="calendar-event__time">{{ event.time }}</span>
+                                                            {% endif %}
+                                                            <div class="calendar-event__title">
+                                                                <span class="calendar-event__name">{{ event.name }}</span>
+                                                                {% if event.category %}
+                                                                    <span class="calendar-event__category">{{ event.category }}</span>
+                                                                {% endif %}
+                                                            </div>
+                                                        </div>
+                                                    {% elif forloop.counter == 3 %}
+                                                        <a class="calendar-event calendar-event--more" href="{% url 'tama_calendar_day' year=day.date.year month=day.date.month day=day.date.day %}">
+                                                            +{{ events_count|add:"-2" }} 件の予定
+                                                        </a>
+                                                    {% endif %}
+                                                {% endfor %}
+                                            {% endif %}
                                         </div>
-                                    {% empty %}
-                                        <div style="font-size:12px; color: var(--muted);">予定なし</div>
-                                    {% endfor %}
+                                    {% endwith %}
                                 </div>
                             </td>
                         {% endfor %}
